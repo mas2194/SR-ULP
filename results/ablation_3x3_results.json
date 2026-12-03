@@ -1,0 +1,4612 @@
+{
+  "device": "mps",
+  "kernel_backend": "metal",
+  "resmlp_fp16": {
+    "title": "CIFAR-100 Frozen Conv Stem + ResMLP (depth=3, rank=64) [FP16]",
+    "task": "resmlp",
+    "precision": "fp16",
+    "ndfa_rank": 64,
+    "epochs": 12,
+    "tune_epochs": 4,
+    "batch_size": 256,
+    "weight_decay": 0.0001,
+    "cells": {
+      "bp__sgd": {
+        "credit_mode": "bp",
+        "update_mode": "sgd",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 34.49,
+        "final_acc": 34.49,
+        "diverged": false,
+        "history": [
+          19.87,
+          23.16,
+          25.99,
+          27.22,
+          28.48,
+          28.36,
+          31.72,
+          31.26,
+          29.26,
+          33.69,
+          33.32,
+          34.49
+        ],
+        "sec_per_epoch": 2.17,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 24.74,
+            "final_acc": 24.74,
+            "history": [
+              16.31,
+              20.85,
+              22.82,
+              24.74
+            ],
+            "sec_per_epoch": 2.1811
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 27.38,
+            "final_acc": 27.38,
+            "history": [
+              20.0,
+              23.51,
+              26.09,
+              27.38
+            ],
+            "sec_per_epoch": 2.201
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 27.22,
+            "final_acc": 27.22,
+            "history": [
+              19.87,
+              23.16,
+              25.99,
+              27.22
+            ],
+            "sec_per_epoch": 2.1698
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 26.56,
+            "final_acc": 26.56,
+            "history": [
+              16.91,
+              21.66,
+              24.09,
+              26.56
+            ],
+            "sec_per_epoch": 2.1713
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 20.02,
+            "final_acc": 20.02,
+            "history": [
+              9.87,
+              15.16,
+              16.92,
+              20.02
+            ],
+            "sec_per_epoch": 2.1692
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 1.59,
+            "final_acc": 1.02,
+            "history": [
+              1.0,
+              1.59,
+              1.03,
+              1.02
+            ],
+            "sec_per_epoch": 2.1676
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 33.63,
+            "final_acc": 33.63,
+            "history": [
+              20.0,
+              23.51,
+              26.09,
+              27.38,
+              28.78,
+              29.24,
+              30.99,
+              31.83,
+              28.83,
+              33.1,
+              33.23,
+              33.63
+            ],
+            "sec_per_epoch": 2.1691
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 34.49,
+            "final_acc": 34.49,
+            "history": [
+              19.87,
+              23.16,
+              25.99,
+              27.22,
+              28.48,
+              28.36,
+              31.72,
+              31.26,
+              29.26,
+              33.69,
+              33.32,
+              34.49
+            ],
+            "sec_per_epoch": 2.17
+          }
+        ]
+      },
+      "bp__sgd_sr": {
+        "credit_mode": "bp",
+        "update_mode": "sgd_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 34.82,
+        "final_acc": 34.82,
+        "diverged": false,
+        "history": [
+          19.93,
+          23.6,
+          26.08,
+          27.39,
+          28.7,
+          28.87,
+          31.48,
+          31.22,
+          29.15,
+          33.72,
+          33.66,
+          34.82
+        ],
+        "sec_per_epoch": 3.0639,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 24.9,
+            "final_acc": 24.9,
+            "history": [
+              16.53,
+              21.01,
+              23.01,
+              24.9
+            ],
+            "sec_per_epoch": 3.1045
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 27.63,
+            "final_acc": 27.63,
+            "history": [
+              19.72,
+              23.64,
+              25.91,
+              27.63
+            ],
+            "sec_per_epoch": 3.0712
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 27.39,
+            "final_acc": 27.39,
+            "history": [
+              19.93,
+              23.6,
+              26.08,
+              27.39
+            ],
+            "sec_per_epoch": 3.0678
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 26.79,
+            "final_acc": 26.79,
+            "history": [
+              16.52,
+              22.08,
+              24.15,
+              26.79
+            ],
+            "sec_per_epoch": 3.0716
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 20.48,
+            "final_acc": 20.48,
+            "history": [
+              9.84,
+              15.34,
+              17.5,
+              20.48
+            ],
+            "sec_per_epoch": 3.0699
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 1.02,
+            "final_acc": 0.98,
+            "history": [
+              0.99,
+              1.0,
+              1.02,
+              0.98
+            ],
+            "sec_per_epoch": 3.0736
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 33.64,
+            "final_acc": 33.64,
+            "history": [
+              19.72,
+              23.64,
+              25.91,
+              27.63,
+              29.08,
+              29.12,
+              30.96,
+              31.45,
+              29.0,
+              33.05,
+              33.04,
+              33.64
+            ],
+            "sec_per_epoch": 3.068
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 34.82,
+            "final_acc": 34.82,
+            "history": [
+              19.93,
+              23.6,
+              26.08,
+              27.39,
+              28.7,
+              28.87,
+              31.48,
+              31.22,
+              29.15,
+              33.72,
+              33.66,
+              34.82
+            ],
+            "sec_per_epoch": 3.0639
+          }
+        ]
+      },
+      "bp__ns_sr": {
+        "credit_mode": "bp",
+        "update_mode": "ns_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 33.47,
+        "final_acc": 32.96,
+        "diverged": false,
+        "history": [
+          29.08,
+          31.8,
+          32.99,
+          33.47,
+          32.96,
+          32.86,
+          32.69,
+          32.61,
+          32.52,
+          32.67,
+          32.75,
+          32.96
+        ],
+        "sec_per_epoch": 5.6421,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 28.34,
+            "final_acc": 28.34,
+            "history": [
+              17.78,
+              23.38,
+              26.4,
+              28.34
+            ],
+            "sec_per_epoch": 5.6468
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 33.01,
+            "final_acc": 33.01,
+            "history": [
+              25.48,
+              30.73,
+              32.38,
+              33.01
+            ],
+            "sec_per_epoch": 5.6354
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 32.9,
+            "final_acc": 32.9,
+            "history": [
+              28.28,
+              32.15,
+              32.62,
+              32.9
+            ],
+            "sec_per_epoch": 5.6397
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 33.47,
+            "final_acc": 33.47,
+            "history": [
+              29.08,
+              31.8,
+              32.99,
+              33.47
+            ],
+            "sec_per_epoch": 5.6489
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 32.98,
+            "final_acc": 32.98,
+            "history": [
+              27.4,
+              31.35,
+              32.32,
+              32.98
+            ],
+            "sec_per_epoch": 5.6485
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 33.47,
+            "final_acc": 32.96,
+            "history": [
+              29.08,
+              31.8,
+              32.99,
+              33.47,
+              32.96,
+              32.86,
+              32.69,
+              32.61,
+              32.52,
+              32.67,
+              32.75,
+              32.96
+            ],
+            "sec_per_epoch": 5.6421
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 33.01,
+            "final_acc": 30.59,
+            "history": [
+              25.48,
+              30.73,
+              32.38,
+              33.01,
+              32.97,
+              32.5,
+              31.72,
+              31.49,
+              31.08,
+              30.82,
+              30.65,
+              30.59
+            ],
+            "sec_per_epoch": 5.632
+          }
+        ]
+      },
+      "dfa__sgd": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 26.81,
+        "final_acc": 26.81,
+        "diverged": false,
+        "history": [
+          11.14,
+          16.06,
+          16.19,
+          18.92,
+          21.41,
+          21.55,
+          23.5,
+          23.76,
+          25.27,
+          25.95,
+          26.29,
+          26.81
+        ],
+        "sec_per_epoch": 2.1212,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 12.52,
+            "final_acc": 12.52,
+            "history": [
+              6.93,
+              10.16,
+              11.56,
+              12.52
+            ],
+            "sec_per_epoch": 2.1376
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 16.85,
+            "final_acc": 16.85,
+            "history": [
+              10.66,
+              14.41,
+              16.23,
+              16.85
+            ],
+            "sec_per_epoch": 2.1111
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 20.33,
+            "final_acc": 20.33,
+            "history": [
+              13.29,
+              17.48,
+              19.53,
+              20.33
+            ],
+            "sec_per_epoch": 2.1453
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 18.92,
+            "final_acc": 18.92,
+            "history": [
+              11.14,
+              16.06,
+              16.19,
+              18.92
+            ],
+            "sec_per_epoch": 2.121
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 11.33,
+            "final_acc": 11.33,
+            "history": [
+              5.66,
+              9.16,
+              7.85,
+              11.33
+            ],
+            "sec_per_epoch": 2.1227
+          },
+          {
+            "lr": 3.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.099
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 24.56,
+            "final_acc": 24.56,
+            "history": [
+              13.29,
+              17.48,
+              19.53,
+              20.33,
+              21.66,
+              22.21,
+              22.82,
+              23.72,
+              23.66,
+              24.14,
+              24.38,
+              24.56
+            ],
+            "sec_per_epoch": 2.1173
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 26.81,
+            "final_acc": 26.81,
+            "history": [
+              11.14,
+              16.06,
+              16.19,
+              18.92,
+              21.41,
+              21.55,
+              23.5,
+              23.76,
+              25.27,
+              25.95,
+              26.29,
+              26.81
+            ],
+            "sec_per_epoch": 2.1212
+          }
+        ]
+      },
+      "dfa__sgd_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 26.95,
+        "final_acc": 26.95,
+        "diverged": false,
+        "history": [
+          11.2,
+          15.89,
+          16.4,
+          18.81,
+          21.44,
+          21.51,
+          23.34,
+          23.55,
+          24.96,
+          25.88,
+          26.43,
+          26.95
+        ],
+        "sec_per_epoch": 3.0191,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 12.58,
+            "final_acc": 12.58,
+            "history": [
+              6.87,
+              10.24,
+              11.63,
+              12.58
+            ],
+            "sec_per_epoch": 3.0262
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 16.8,
+            "final_acc": 16.8,
+            "history": [
+              10.63,
+              14.49,
+              16.21,
+              16.8
+            ],
+            "sec_per_epoch": 3.023
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 20.26,
+            "final_acc": 20.26,
+            "history": [
+              13.24,
+              17.66,
+              19.56,
+              20.26
+            ],
+            "sec_per_epoch": 3.0294
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 18.81,
+            "final_acc": 18.81,
+            "history": [
+              11.2,
+              15.89,
+              16.4,
+              18.81
+            ],
+            "sec_per_epoch": 3.0223
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 11.19,
+            "final_acc": 11.19,
+            "history": [
+              7.34,
+              9.41,
+              8.45,
+              11.19
+            ],
+            "sec_per_epoch": 3.0291
+          },
+          {
+            "lr": 3.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.1375
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 24.39,
+            "final_acc": 24.39,
+            "history": [
+              13.24,
+              17.66,
+              19.56,
+              20.26,
+              21.56,
+              22.2,
+              22.84,
+              23.58,
+              23.76,
+              24.05,
+              24.33,
+              24.39
+            ],
+            "sec_per_epoch": 3.0207
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 26.95,
+            "final_acc": 26.95,
+            "history": [
+              11.2,
+              15.89,
+              16.4,
+              18.81,
+              21.44,
+              21.51,
+              23.34,
+              23.55,
+              24.96,
+              25.88,
+              26.43,
+              26.95
+            ],
+            "sec_per_epoch": 3.0191
+          }
+        ]
+      },
+      "dfa__ns_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "ns_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 34.64,
+        "final_acc": 34.33,
+        "diverged": false,
+        "history": [
+          23.7,
+          29.0,
+          32.06,
+          32.6,
+          33.24,
+          34.29,
+          34.13,
+          34.21,
+          34.43,
+          34.64,
+          34.41,
+          34.33
+        ],
+        "sec_per_epoch": 5.6205,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 17.57,
+            "final_acc": 17.57,
+            "history": [
+              7.37,
+              13.01,
+              15.81,
+              17.57
+            ],
+            "sec_per_epoch": 5.6209
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 25.85,
+            "final_acc": 25.85,
+            "history": [
+              15.27,
+              20.68,
+              23.45,
+              25.85
+            ],
+            "sec_per_epoch": 5.6128
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 30.38,
+            "final_acc": 30.38,
+            "history": [
+              19.92,
+              25.28,
+              28.43,
+              30.38
+            ],
+            "sec_per_epoch": 5.6241
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 32.6,
+            "final_acc": 32.6,
+            "history": [
+              23.7,
+              29.0,
+              32.06,
+              32.6
+            ],
+            "sec_per_epoch": 5.6223
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 32.85,
+            "final_acc": 32.85,
+            "history": [
+              26.55,
+              30.23,
+              32.18,
+              32.85
+            ],
+            "sec_per_epoch": 5.6222
+          },
+          {
+            "lr": 0.48,
+            "diverged": false,
+            "best_acc": 31.66,
+            "final_acc": 31.66,
+            "history": [
+              26.01,
+              29.37,
+              30.8,
+              31.66
+            ],
+            "sec_per_epoch": 5.6128
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 33.6,
+            "final_acc": 33.18,
+            "history": [
+              26.55,
+              30.23,
+              32.18,
+              32.85,
+              33.14,
+              33.4,
+              33.13,
+              33.13,
+              33.22,
+              33.6,
+              33.44,
+              33.18
+            ],
+            "sec_per_epoch": 5.6145
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 34.64,
+            "final_acc": 34.33,
+            "history": [
+              23.7,
+              29.0,
+              32.06,
+              32.6,
+              33.24,
+              34.29,
+              34.13,
+              34.21,
+              34.43,
+              34.64,
+              34.41,
+              34.33
+            ],
+            "sec_per_epoch": 5.6205
+          }
+        ]
+      },
+      "ndfa__sgd": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd",
+        "precision": "fp16",
+        "ndfa_rank": 64,
+        "best_lr": 0.1,
+        "best_acc": 32.68,
+        "final_acc": 32.68,
+        "diverged": false,
+        "history": [
+          18.11,
+          22.0,
+          25.16,
+          27.3,
+          26.38,
+          27.99,
+          29.04,
+          30.43,
+          27.3,
+          32.39,
+          31.78,
+          32.68
+        ],
+        "sec_per_epoch": 4.0909,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 16.85,
+            "final_acc": 16.85,
+            "history": [
+              7.98,
+              12.42,
+              14.59,
+              16.85
+            ],
+            "sec_per_epoch": 4.0582
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 23.35,
+            "final_acc": 23.35,
+            "history": [
+              13.7,
+              18.95,
+              22.18,
+              23.35
+            ],
+            "sec_per_epoch": 4.0294
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 27.3,
+            "final_acc": 27.3,
+            "history": [
+              18.11,
+              22.0,
+              25.16,
+              27.3
+            ],
+            "sec_per_epoch": 4.0297
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 25.68,
+            "final_acc": 25.68,
+            "history": [
+              16.45,
+              20.62,
+              22.47,
+              25.68
+            ],
+            "sec_per_epoch": 4.0284
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 16.41,
+            "final_acc": 16.41,
+            "history": [
+              7.94,
+              13.37,
+              14.56,
+              16.41
+            ],
+            "sec_per_epoch": 4.0233
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 11.62,
+            "final_acc": 11.62,
+            "history": [
+              6.41,
+              7.84,
+              7.63,
+              11.62
+            ],
+            "sec_per_epoch": 4.0777
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 32.68,
+            "final_acc": 32.68,
+            "history": [
+              18.11,
+              22.0,
+              25.16,
+              27.3,
+              26.38,
+              27.99,
+              29.04,
+              30.43,
+              27.3,
+              32.39,
+              31.78,
+              32.68
+            ],
+            "sec_per_epoch": 4.0909
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 30.85,
+            "final_acc": 30.47,
+            "history": [
+              16.45,
+              20.62,
+              22.47,
+              25.68,
+              26.08,
+              27.29,
+              27.88,
+              29.24,
+              28.32,
+              30.85,
+              30.55,
+              30.47
+            ],
+            "sec_per_epoch": 4.0917
+          }
+        ]
+      },
+      "ndfa__sgd_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp16",
+        "ndfa_rank": 64,
+        "best_lr": 0.1,
+        "best_acc": 32.21,
+        "final_acc": 32.21,
+        "diverged": false,
+        "history": [
+          18.46,
+          22.07,
+          24.94,
+          27.59,
+          27.32,
+          28.11,
+          29.14,
+          30.45,
+          27.67,
+          32.05,
+          31.35,
+          32.21
+        ],
+        "sec_per_epoch": 5.2513,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 16.7,
+            "final_acc": 16.7,
+            "history": [
+              8.04,
+              12.33,
+              14.7,
+              16.7
+            ],
+            "sec_per_epoch": 5.254
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 23.02,
+            "final_acc": 23.02,
+            "history": [
+              13.99,
+              19.28,
+              21.97,
+              23.02
+            ],
+            "sec_per_epoch": 5.262
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 27.59,
+            "final_acc": 27.59,
+            "history": [
+              18.46,
+              22.07,
+              24.94,
+              27.59
+            ],
+            "sec_per_epoch": 5.2601
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 25.68,
+            "final_acc": 25.68,
+            "history": [
+              16.5,
+              20.25,
+              22.86,
+              25.68
+            ],
+            "sec_per_epoch": 5.2432
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 17.26,
+            "final_acc": 17.26,
+            "history": [
+              8.77,
+              13.34,
+              14.63,
+              17.26
+            ],
+            "sec_per_epoch": 5.2588
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 9.44,
+            "final_acc": 9.44,
+            "history": [
+              5.31,
+              6.99,
+              7.21,
+              9.44
+            ],
+            "sec_per_epoch": 5.2458
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 32.21,
+            "final_acc": 32.21,
+            "history": [
+              18.46,
+              22.07,
+              24.94,
+              27.59,
+              27.32,
+              28.11,
+              29.14,
+              30.45,
+              27.67,
+              32.05,
+              31.35,
+              32.21
+            ],
+            "sec_per_epoch": 5.2513
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 31.1,
+            "final_acc": 30.49,
+            "history": [
+              16.5,
+              20.25,
+              22.86,
+              25.68,
+              26.07,
+              26.67,
+              27.98,
+              29.04,
+              28.06,
+              30.67,
+              31.1,
+              30.49
+            ],
+            "sec_per_epoch": 5.2539
+          }
+        ]
+      },
+      "ndfa__ns_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "ns_sr",
+        "precision": "fp16",
+        "ndfa_rank": 64,
+        "best_lr": 0.12,
+        "best_acc": 32.88,
+        "final_acc": 31.18,
+        "diverged": false,
+        "history": [
+          26.3,
+          30.61,
+          31.84,
+          32.79,
+          32.79,
+          32.88,
+          32.25,
+          32.0,
+          31.38,
+          31.49,
+          31.69,
+          31.18
+        ],
+        "sec_per_epoch": 8.3689,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 19.91,
+            "final_acc": 19.91,
+            "history": [
+              7.62,
+              13.48,
+              17.36,
+              19.91
+            ],
+            "sec_per_epoch": 8.335
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 29.6,
+            "final_acc": 29.6,
+            "history": [
+              17.41,
+              23.3,
+              27.21,
+              29.6
+            ],
+            "sec_per_epoch": 8.3581
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 32.72,
+            "final_acc": 32.72,
+            "history": [
+              22.82,
+              28.65,
+              31.41,
+              32.72
+            ],
+            "sec_per_epoch": 8.4429
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 32.79,
+            "final_acc": 32.79,
+            "history": [
+              26.3,
+              30.61,
+              31.84,
+              32.79
+            ],
+            "sec_per_epoch": 8.4124
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 31.8,
+            "final_acc": 31.8,
+            "history": [
+              26.8,
+              29.97,
+              30.66,
+              31.8
+            ],
+            "sec_per_epoch": 8.2905
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 32.88,
+            "final_acc": 31.18,
+            "history": [
+              26.3,
+              30.61,
+              31.84,
+              32.79,
+              32.79,
+              32.88,
+              32.25,
+              32.0,
+              31.38,
+              31.49,
+              31.69,
+              31.18
+            ],
+            "sec_per_epoch": 8.3689
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 32.72,
+            "final_acc": 30.76,
+            "history": [
+              22.82,
+              28.65,
+              31.41,
+              32.72,
+              32.62,
+              32.08,
+              31.85,
+              31.68,
+              31.11,
+              31.14,
+              31.19,
+              30.76
+            ],
+            "sec_per_epoch": 8.1667
+          }
+        ]
+      }
+    },
+    "marginals": {
+      "sr_effect_by_credit": {
+        "bp": 0.33,
+        "dfa": 0.14,
+        "ndfa": -0.47
+      },
+      "ns_effect_by_credit": {
+        "bp": -1.35,
+        "dfa": 7.69,
+        "ndfa": 0.67
+      },
+      "ndfa_minus_dfa_by_update": {
+        "sgd": 5.87,
+        "sgd_sr": 5.26,
+        "ns_sr": -1.76
+      },
+      "bp_minus_ndfa_by_update": {
+        "sgd": 1.81,
+        "sgd_sr": 2.61,
+        "ns_sr": 0.59
+      },
+      "mean_sr_effect": 0.0,
+      "mean_ns_effect": 2.34,
+      "mean_ndfa_minus_dfa": 3.12,
+      "mean_bp_minus_ndfa": 1.67
+    }
+  },
+  "elapsed_sec": 2818.35,
+  "resmlp_fp8": {
+    "title": "CIFAR-100 Frozen Conv Stem + ResMLP (depth=3, rank=64) [FP8]",
+    "task": "resmlp",
+    "precision": "fp8",
+    "ndfa_rank": 64,
+    "epochs": 12,
+    "tune_epochs": 4,
+    "batch_size": 256,
+    "weight_decay": 0.0001,
+    "cells": {
+      "bp__sgd": {
+        "credit_mode": "bp",
+        "update_mode": "sgd",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 33.77,
+        "final_acc": 33.77,
+        "diverged": false,
+        "history": [
+          13.99,
+          18.89,
+          20.84,
+          22.98,
+          23.5,
+          23.14,
+          26.25,
+          27.78,
+          25.48,
+          30.71,
+          32.11,
+          33.77
+        ],
+        "sec_per_epoch": 2.3035,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 4.31,
+            "final_acc": 4.31,
+            "history": [
+              2.6,
+              3.66,
+              4.12,
+              4.31
+            ],
+            "sec_per_epoch": 2.2241
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 17.37,
+            "final_acc": 17.37,
+            "history": [
+              12.54,
+              15.99,
+              17.13,
+              17.37
+            ],
+            "sec_per_epoch": 2.2241
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 23.08,
+            "final_acc": 23.08,
+            "history": [
+              16.16,
+              20.13,
+              22.18,
+              23.08
+            ],
+            "sec_per_epoch": 2.2519
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 22.98,
+            "final_acc": 22.98,
+            "history": [
+              13.99,
+              18.89,
+              20.84,
+              22.98
+            ],
+            "sec_per_epoch": 2.244
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 17.4,
+            "final_acc": 17.4,
+            "history": [
+              10.3,
+              14.42,
+              15.51,
+              17.4
+            ],
+            "sec_per_epoch": 2.2448
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 10.18,
+            "final_acc": 10.18,
+            "history": [
+              7.35,
+              8.21,
+              9.3,
+              10.18
+            ],
+            "sec_per_epoch": 2.2445
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 31.74,
+            "final_acc": 31.42,
+            "history": [
+              16.16,
+              20.13,
+              22.18,
+              23.08,
+              25.23,
+              25.1,
+              27.21,
+              28.35,
+              26.91,
+              31.19,
+              31.74,
+              31.42
+            ],
+            "sec_per_epoch": 2.2502
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 33.77,
+            "final_acc": 33.77,
+            "history": [
+              13.99,
+              18.89,
+              20.84,
+              22.98,
+              23.5,
+              23.14,
+              26.25,
+              27.78,
+              25.48,
+              30.71,
+              32.11,
+              33.77
+            ],
+            "sec_per_epoch": 2.3035
+          }
+        ]
+      },
+      "bp__sgd_sr": {
+        "credit_mode": "bp",
+        "update_mode": "sgd_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 34.12,
+        "final_acc": 34.12,
+        "diverged": false,
+        "history": [
+          19.37,
+          23.11,
+          24.93,
+          27.0,
+          27.88,
+          27.6,
+          30.8,
+          30.87,
+          30.16,
+          32.7,
+          33.0,
+          34.12
+        ],
+        "sec_per_epoch": 3.5537,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 24.63,
+            "final_acc": 24.63,
+            "history": [
+              16.08,
+              20.89,
+              23.15,
+              24.63
+            ],
+            "sec_per_epoch": 3.2846
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 26.78,
+            "final_acc": 26.78,
+            "history": [
+              19.23,
+              23.49,
+              25.27,
+              26.78
+            ],
+            "sec_per_epoch": 3.3441
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 27.0,
+            "final_acc": 27.0,
+            "history": [
+              19.37,
+              23.11,
+              24.93,
+              27.0
+            ],
+            "sec_per_epoch": 3.2505
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 25.3,
+            "final_acc": 25.3,
+            "history": [
+              16.64,
+              21.5,
+              22.55,
+              25.3
+            ],
+            "sec_per_epoch": 3.2546
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 19.64,
+            "final_acc": 19.64,
+            "history": [
+              10.59,
+              15.91,
+              16.34,
+              19.64
+            ],
+            "sec_per_epoch": 3.2608
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 10.76,
+            "final_acc": 10.76,
+            "history": [
+              7.75,
+              8.88,
+              9.4,
+              10.76
+            ],
+            "sec_per_epoch": 3.6041
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 34.12,
+            "final_acc": 34.12,
+            "history": [
+              19.37,
+              23.11,
+              24.93,
+              27.0,
+              27.88,
+              27.6,
+              30.8,
+              30.87,
+              30.16,
+              32.7,
+              33.0,
+              34.12
+            ],
+            "sec_per_epoch": 3.5537
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 33.06,
+            "final_acc": 33.06,
+            "history": [
+              19.23,
+              23.49,
+              25.27,
+              26.78,
+              28.78,
+              28.34,
+              31.01,
+              31.16,
+              30.22,
+              32.06,
+              32.76,
+              33.06
+            ],
+            "sec_per_epoch": 3.4184
+          }
+        ]
+      },
+      "bp__ns_sr": {
+        "credit_mode": "bp",
+        "update_mode": "ns_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.24,
+        "best_acc": 32.9,
+        "final_acc": 32.52,
+        "diverged": false,
+        "history": [
+          27.07,
+          30.17,
+          30.81,
+          32.9,
+          32.07,
+          32.58,
+          31.85,
+          32.08,
+          32.25,
+          32.56,
+          32.77,
+          32.52
+        ],
+        "sec_per_epoch": 5.9553,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 27.78,
+            "final_acc": 27.78,
+            "history": [
+              17.82,
+              23.26,
+              25.83,
+              27.78
+            ],
+            "sec_per_epoch": 6.0794
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 31.97,
+            "final_acc": 31.97,
+            "history": [
+              24.72,
+              29.59,
+              31.2,
+              31.97
+            ],
+            "sec_per_epoch": 6.1613
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 32.48,
+            "final_acc": 32.48,
+            "history": [
+              27.56,
+              31.31,
+              31.92,
+              32.48
+            ],
+            "sec_per_epoch": 6.428
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 32.26,
+            "final_acc": 32.26,
+            "history": [
+              28.26,
+              31.4,
+              32.03,
+              32.26
+            ],
+            "sec_per_epoch": 6.3671
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 32.9,
+            "final_acc": 32.9,
+            "history": [
+              27.07,
+              30.17,
+              30.81,
+              32.9
+            ],
+            "sec_per_epoch": 6.2829
+          },
+          {
+            "lr": 0.48,
+            "diverged": false,
+            "best_acc": 31.3,
+            "final_acc": 31.3,
+            "history": [
+              25.35,
+              28.65,
+              30.06,
+              31.3
+            ],
+            "sec_per_epoch": 6.2077
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 32.9,
+            "final_acc": 32.52,
+            "history": [
+              27.07,
+              30.17,
+              30.81,
+              32.9,
+              32.07,
+              32.58,
+              31.85,
+              32.08,
+              32.25,
+              32.56,
+              32.77,
+              32.52
+            ],
+            "sec_per_epoch": 5.9553
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 32.48,
+            "final_acc": 30.59,
+            "history": [
+              27.56,
+              31.31,
+              31.92,
+              32.48,
+              31.98,
+              31.13,
+              31.11,
+              31.17,
+              31.01,
+              30.87,
+              30.56,
+              30.59
+            ],
+            "sec_per_epoch": 5.7947
+          }
+        ]
+      },
+      "dfa__sgd": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 23.71,
+        "final_acc": 23.71,
+        "diverged": false,
+        "history": [
+          10.33,
+          14.25,
+          14.87,
+          16.89,
+          20.14,
+          20.32,
+          21.28,
+          21.75,
+          22.59,
+          23.38,
+          23.7,
+          23.71
+        ],
+        "sec_per_epoch": 2.361,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 1.32,
+            "final_acc": 1.32,
+            "history": [
+              1.19,
+              1.29,
+              1.3,
+              1.32
+            ],
+            "sec_per_epoch": 2.1827
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 7.36,
+            "final_acc": 7.36,
+            "history": [
+              4.97,
+              6.51,
+              7.0,
+              7.36
+            ],
+            "sec_per_epoch": 2.1938
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 16.63,
+            "final_acc": 16.63,
+            "history": [
+              11.48,
+              15.15,
+              16.36,
+              16.63
+            ],
+            "sec_per_epoch": 2.2149
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 16.89,
+            "final_acc": 16.89,
+            "history": [
+              10.33,
+              14.25,
+              14.87,
+              16.89
+            ],
+            "sec_per_epoch": 2.2173
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 9.39,
+            "final_acc": 9.39,
+            "history": [
+              6.19,
+              8.64,
+              7.55,
+              9.39
+            ],
+            "sec_per_epoch": 2.211
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 4.11,
+            "final_acc": 4.11,
+            "history": [
+              2.59,
+              2.94,
+              2.84,
+              4.11
+            ],
+            "sec_per_epoch": 2.2121
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 23.71,
+            "final_acc": 23.71,
+            "history": [
+              10.33,
+              14.25,
+              14.87,
+              16.89,
+              20.14,
+              20.32,
+              21.28,
+              21.75,
+              22.59,
+              23.38,
+              23.7,
+              23.71
+            ],
+            "sec_per_epoch": 2.361
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 18.7,
+            "final_acc": 18.47,
+            "history": [
+              11.48,
+              15.15,
+              16.36,
+              16.63,
+              17.77,
+              18.46,
+              18.1,
+              18.7,
+              18.61,
+              18.44,
+              18.5,
+              18.47
+            ],
+            "sec_per_epoch": 2.3296
+          }
+        ]
+      },
+      "dfa__sgd_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 25.76,
+        "final_acc": 25.76,
+        "diverged": false,
+        "history": [
+          11.03,
+          16.03,
+          15.77,
+          18.37,
+          20.47,
+          20.85,
+          22.54,
+          22.71,
+          24.22,
+          24.67,
+          25.3,
+          25.76
+        ],
+        "sec_per_epoch": 3.3761,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 12.46,
+            "final_acc": 12.46,
+            "history": [
+              6.53,
+              9.97,
+              11.45,
+              12.46
+            ],
+            "sec_per_epoch": 3.3927
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 16.51,
+            "final_acc": 16.51,
+            "history": [
+              10.61,
+              14.19,
+              16.18,
+              16.51
+            ],
+            "sec_per_epoch": 3.3906
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 19.84,
+            "final_acc": 19.84,
+            "history": [
+              13.07,
+              17.18,
+              19.06,
+              19.84
+            ],
+            "sec_per_epoch": 3.4092
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 18.37,
+            "final_acc": 18.37,
+            "history": [
+              11.03,
+              16.03,
+              15.77,
+              18.37
+            ],
+            "sec_per_epoch": 3.4098
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 8.73,
+            "final_acc": 8.73,
+            "history": [
+              5.7,
+              8.17,
+              7.06,
+              8.73
+            ],
+            "sec_per_epoch": 3.3806
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 4.23,
+            "final_acc": 4.23,
+            "history": [
+              2.76,
+              3.15,
+              2.9,
+              4.23
+            ],
+            "sec_per_epoch": 3.3821
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 24.12,
+            "final_acc": 24.12,
+            "history": [
+              13.07,
+              17.18,
+              19.06,
+              19.84,
+              21.63,
+              22.01,
+              22.66,
+              23.43,
+              23.23,
+              23.68,
+              23.87,
+              24.12
+            ],
+            "sec_per_epoch": 3.6282
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 25.76,
+            "final_acc": 25.76,
+            "history": [
+              11.03,
+              16.03,
+              15.77,
+              18.37,
+              20.47,
+              20.85,
+              22.54,
+              22.71,
+              24.22,
+              24.67,
+              25.3,
+              25.76
+            ],
+            "sec_per_epoch": 3.3761
+          }
+        ]
+      },
+      "dfa__ns_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "ns_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 34.4,
+        "final_acc": 34.32,
+        "diverged": false,
+        "history": [
+          22.97,
+          28.51,
+          30.82,
+          31.66,
+          32.6,
+          33.03,
+          33.53,
+          33.69,
+          33.83,
+          33.89,
+          34.4,
+          34.32
+        ],
+        "sec_per_epoch": 5.9622,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 17.1,
+            "final_acc": 17.1,
+            "history": [
+              7.16,
+              12.78,
+              15.22,
+              17.1
+            ],
+            "sec_per_epoch": 6.1332
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 24.94,
+            "final_acc": 24.94,
+            "history": [
+              14.89,
+              19.99,
+              23.04,
+              24.94
+            ],
+            "sec_per_epoch": 5.9037
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 29.43,
+            "final_acc": 29.43,
+            "history": [
+              19.6,
+              24.52,
+              27.78,
+              29.43
+            ],
+            "sec_per_epoch": 6.0979
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 31.66,
+            "final_acc": 31.66,
+            "history": [
+              22.97,
+              28.51,
+              30.82,
+              31.66
+            ],
+            "sec_per_epoch": 6.0396
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 31.83,
+            "final_acc": 31.83,
+            "history": [
+              25.71,
+              29.85,
+              31.46,
+              31.83
+            ],
+            "sec_per_epoch": 6.1057
+          },
+          {
+            "lr": 0.48,
+            "diverged": false,
+            "best_acc": 29.67,
+            "final_acc": 29.67,
+            "history": [
+              25.12,
+              28.37,
+              28.96,
+              29.67
+            ],
+            "sec_per_epoch": 6.0902
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 34.07,
+            "final_acc": 33.76,
+            "history": [
+              25.71,
+              29.85,
+              31.46,
+              31.83,
+              32.44,
+              32.88,
+              33.03,
+              33.18,
+              33.45,
+              34.07,
+              33.8,
+              33.76
+            ],
+            "sec_per_epoch": 6.0039
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 34.4,
+            "final_acc": 34.32,
+            "history": [
+              22.97,
+              28.51,
+              30.82,
+              31.66,
+              32.6,
+              33.03,
+              33.53,
+              33.69,
+              33.83,
+              33.89,
+              34.4,
+              34.32
+            ],
+            "sec_per_epoch": 5.9622
+          }
+        ]
+      },
+      "ndfa__sgd": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd",
+        "precision": "fp8",
+        "ndfa_rank": 64,
+        "best_lr": 0.3,
+        "best_acc": 28.08,
+        "final_acc": 27.95,
+        "diverged": false,
+        "history": [
+          14.52,
+          17.61,
+          19.49,
+          23.09,
+          21.8,
+          24.05,
+          23.36,
+          26.61,
+          23.85,
+          28.08,
+          26.7,
+          27.95
+        ],
+        "sec_per_epoch": 4.1775,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 1.25,
+            "final_acc": 1.22,
+            "history": [
+              1.14,
+              1.19,
+              1.25,
+              1.22
+            ],
+            "sec_per_epoch": 4.2697
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 8.22,
+            "final_acc": 8.22,
+            "history": [
+              5.05,
+              7.1,
+              7.59,
+              8.22
+            ],
+            "sec_per_epoch": 4.2249
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 20.92,
+            "final_acc": 20.9,
+            "history": [
+              15.03,
+              18.69,
+              20.92,
+              20.9
+            ],
+            "sec_per_epoch": 4.3455
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 23.09,
+            "final_acc": 23.09,
+            "history": [
+              14.52,
+              17.61,
+              19.49,
+              23.09
+            ],
+            "sec_per_epoch": 4.3482
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 16.11,
+            "final_acc": 16.11,
+            "history": [
+              7.26,
+              12.63,
+              13.88,
+              16.11
+            ],
+            "sec_per_epoch": 4.221
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 6.84,
+            "final_acc": 6.84,
+            "history": [
+              5.01,
+              6.06,
+              5.58,
+              6.84
+            ],
+            "sec_per_epoch": 4.2769
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 28.08,
+            "final_acc": 27.95,
+            "history": [
+              14.52,
+              17.61,
+              19.49,
+              23.09,
+              21.8,
+              24.05,
+              23.36,
+              26.61,
+              23.85,
+              28.08,
+              26.7,
+              27.95
+            ],
+            "sec_per_epoch": 4.1775
+          }
+        ]
+      },
+      "ndfa__sgd_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp8",
+        "ndfa_rank": 64,
+        "best_lr": 0.3,
+        "best_acc": 29.47,
+        "final_acc": 27.9,
+        "diverged": false,
+        "history": [
+          17.19,
+          20.35,
+          23.41,
+          25.59,
+          25.37,
+          25.23,
+          27.82,
+          26.47,
+          25.26,
+          28.9,
+          29.47,
+          27.9
+        ],
+        "sec_per_epoch": 5.4467,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 16.15,
+            "final_acc": 16.15,
+            "history": [
+              7.71,
+              11.79,
+              14.13,
+              16.15
+            ],
+            "sec_per_epoch": 5.6753
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 22.36,
+            "final_acc": 22.36,
+            "history": [
+              13.37,
+              18.8,
+              21.18,
+              22.36
+            ],
+            "sec_per_epoch": 5.6887
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 25.89,
+            "final_acc": 25.89,
+            "history": [
+              17.95,
+              21.63,
+              24.08,
+              25.89
+            ],
+            "sec_per_epoch": 5.4956
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 25.59,
+            "final_acc": 25.59,
+            "history": [
+              17.19,
+              20.35,
+              23.41,
+              25.59
+            ],
+            "sec_per_epoch": 5.5672
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 17.38,
+            "final_acc": 17.38,
+            "history": [
+              9.04,
+              13.29,
+              14.45,
+              17.38
+            ],
+            "sec_per_epoch": 5.5448
+          },
+          {
+            "lr": 3.0,
+            "diverged": false,
+            "best_acc": 8.18,
+            "final_acc": 8.18,
+            "history": [
+              4.13,
+              5.06,
+              6.7,
+              8.18
+            ],
+            "sec_per_epoch": 5.4258
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 29.32,
+            "final_acc": 29.32,
+            "history": [
+              17.95,
+              21.63,
+              24.08,
+              25.89,
+              26.49,
+              25.72,
+              27.64,
+              28.24,
+              25.7,
+              29.15,
+              29.23,
+              29.32
+            ],
+            "sec_per_epoch": 5.4307
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 29.47,
+            "final_acc": 27.9,
+            "history": [
+              17.19,
+              20.35,
+              23.41,
+              25.59,
+              25.37,
+              25.23,
+              27.82,
+              26.47,
+              25.26,
+              28.9,
+              29.47,
+              27.9
+            ],
+            "sec_per_epoch": 5.4467
+          }
+        ]
+      },
+      "ndfa__ns_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "ns_sr",
+        "precision": "fp8",
+        "ndfa_rank": 64,
+        "best_lr": 0.12,
+        "best_acc": 31.87,
+        "final_acc": 31.35,
+        "diverged": false,
+        "history": [
+          25.38,
+          29.52,
+          30.69,
+          31.66,
+          31.13,
+          31.76,
+          31.31,
+          31.87,
+          31.27,
+          31.6,
+          31.69,
+          31.35
+        ],
+        "sec_per_epoch": 8.9492,
+        "stage1_sweep": [
+          {
+            "lr": 0.01,
+            "diverged": false,
+            "best_acc": 19.08,
+            "final_acc": 19.08,
+            "history": [
+              7.14,
+              12.83,
+              16.91,
+              19.08
+            ],
+            "sec_per_epoch": 8.5197
+          },
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 27.85,
+            "final_acc": 27.85,
+            "history": [
+              17.12,
+              22.23,
+              26.25,
+              27.85
+            ],
+            "sec_per_epoch": 8.5057
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 31.11,
+            "final_acc": 31.11,
+            "history": [
+              21.8,
+              27.22,
+              30.24,
+              31.11
+            ],
+            "sec_per_epoch": 8.6956
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 31.66,
+            "final_acc": 31.66,
+            "history": [
+              25.38,
+              29.52,
+              30.69,
+              31.66
+            ],
+            "sec_per_epoch": 8.9435
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 30.96,
+            "final_acc": 30.96,
+            "history": [
+              25.98,
+              29.46,
+              29.84,
+              30.96
+            ],
+            "sec_per_epoch": 8.8385
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 31.87,
+            "final_acc": 31.35,
+            "history": [
+              25.38,
+              29.52,
+              30.69,
+              31.66,
+              31.13,
+              31.76,
+              31.31,
+              31.87,
+              31.27,
+              31.6,
+              31.69,
+              31.35
+            ],
+            "sec_per_epoch": 8.9492
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 31.63,
+            "final_acc": 30.91,
+            "history": [
+              21.8,
+              27.22,
+              30.24,
+              31.11,
+              31.57,
+              31.55,
+              30.95,
+              31.17,
+              31.63,
+              31.19,
+              30.95,
+              30.91
+            ],
+            "sec_per_epoch": 11.5167
+          }
+        ]
+      }
+    },
+    "marginals": {
+      "sr_effect_by_credit": {
+        "bp": 0.35,
+        "dfa": 2.05,
+        "ndfa": 1.39
+      },
+      "ns_effect_by_credit": {
+        "bp": -1.22,
+        "dfa": 8.64,
+        "ndfa": 2.4
+      },
+      "ndfa_minus_dfa_by_update": {
+        "sgd": 4.37,
+        "sgd_sr": 3.71,
+        "ns_sr": -2.53
+      },
+      "bp_minus_ndfa_by_update": {
+        "sgd": 5.69,
+        "sgd_sr": 4.65,
+        "ns_sr": 1.03
+      },
+      "mean_sr_effect": 1.26,
+      "mean_ns_effect": 3.27,
+      "mean_ndfa_minus_dfa": 1.85,
+      "mean_bp_minus_ndfa": 3.79
+    }
+  },
+  "vit_fp16": {
+    "title": "CIFAR-100 VisionTransformer (patch=8, depth=3, rank=32) [FP16]",
+    "task": "vit",
+    "precision": "fp16",
+    "ndfa_rank": 32,
+    "epochs": 12,
+    "tune_epochs": 2,
+    "batch_size": 256,
+    "weight_decay": 0.0001,
+    "cells": {
+      "bp__sgd": {
+        "credit_mode": "bp",
+        "update_mode": "sgd",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 34.74,
+        "final_acc": 34.74,
+        "diverged": false,
+        "history": [
+          17.48,
+          23.35,
+          27.47,
+          28.13,
+          28.37,
+          30.07,
+          32.34,
+          33.03,
+          33.98,
+          33.91,
+          33.99,
+          34.74
+        ],
+        "sec_per_epoch": 4.7644,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 17.17,
+            "final_acc": 17.17,
+            "history": [
+              11.24,
+              17.17
+            ],
+            "sec_per_epoch": 6.0785
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 21.97,
+            "final_acc": 21.97,
+            "history": [
+              16.24,
+              21.97
+            ],
+            "sec_per_epoch": 5.4713
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 23.35,
+            "final_acc": 23.35,
+            "history": [
+              17.48,
+              23.35
+            ],
+            "sec_per_epoch": 4.8242
+          },
+          {
+            "lr": 1.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.1714
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 34.74,
+            "final_acc": 34.74,
+            "history": [
+              17.48,
+              23.35,
+              27.47,
+              28.13,
+              28.37,
+              30.07,
+              32.34,
+              33.03,
+              33.98,
+              33.91,
+              33.99,
+              34.74
+            ],
+            "sec_per_epoch": 4.7644
+          }
+        ]
+      },
+      "bp__sgd_sr": {
+        "credit_mode": "bp",
+        "update_mode": "sgd_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 35.07,
+        "final_acc": 34.79,
+        "diverged": false,
+        "history": [
+          16.96,
+          23.27,
+          27.06,
+          28.46,
+          26.47,
+          30.09,
+          32.98,
+          33.15,
+          33.76,
+          34.82,
+          35.07,
+          34.79
+        ],
+        "sec_per_epoch": 5.1947,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 17.26,
+            "final_acc": 17.26,
+            "history": [
+              11.28,
+              17.26
+            ],
+            "sec_per_epoch": 5.2244
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 21.9,
+            "final_acc": 21.9,
+            "history": [
+              16.32,
+              21.9
+            ],
+            "sec_per_epoch": 5.2156
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 23.27,
+            "final_acc": 23.27,
+            "history": [
+              16.96,
+              23.27
+            ],
+            "sec_per_epoch": 5.2078
+          },
+          {
+            "lr": 1.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.1854
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 35.07,
+            "final_acc": 34.79,
+            "history": [
+              16.96,
+              23.27,
+              27.06,
+              28.46,
+              26.47,
+              30.09,
+              32.98,
+              33.15,
+              33.76,
+              34.82,
+              35.07,
+              34.79
+            ],
+            "sec_per_epoch": 5.1947
+          }
+        ]
+      },
+      "bp__ns_sr": {
+        "credit_mode": "bp",
+        "update_mode": "ns_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 41.54,
+        "final_acc": 41.14,
+        "diverged": false,
+        "history": [
+          29.45,
+          35.45,
+          38.45,
+          40.32,
+          41.07,
+          40.98,
+          41.35,
+          41.2,
+          41.54,
+          41.29,
+          41.24,
+          41.14
+        ],
+        "sec_per_epoch": 6.3285,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 28.56,
+            "final_acc": 28.56,
+            "history": [
+              21.51,
+              28.56
+            ],
+            "sec_per_epoch": 6.3709
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 33.08,
+            "final_acc": 33.08,
+            "history": [
+              25.84,
+              33.08
+            ],
+            "sec_per_epoch": 6.3522
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 35.45,
+            "final_acc": 35.45,
+            "history": [
+              29.45,
+              35.45
+            ],
+            "sec_per_epoch": 6.3652
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 34.18,
+            "final_acc": 34.18,
+            "history": [
+              28.56,
+              34.18
+            ],
+            "sec_per_epoch": 6.3601
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 41.54,
+            "final_acc": 41.14,
+            "history": [
+              29.45,
+              35.45,
+              38.45,
+              40.32,
+              41.07,
+              40.98,
+              41.35,
+              41.2,
+              41.54,
+              41.29,
+              41.24,
+              41.14
+            ],
+            "sec_per_epoch": 6.3285
+          }
+        ]
+      },
+      "dfa__sgd": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 21.69,
+        "final_acc": 21.09,
+        "diverged": false,
+        "history": [
+          10.63,
+          13.58,
+          14.77,
+          15.74,
+          17.67,
+          16.38,
+          18.01,
+          18.76,
+          19.83,
+          20.91,
+          21.69,
+          21.09
+        ],
+        "sec_per_epoch": 4.2713,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 11.93,
+            "final_acc": 11.93,
+            "history": [
+              8.51,
+              11.93
+            ],
+            "sec_per_epoch": 4.224
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 13.58,
+            "final_acc": 13.58,
+            "history": [
+              10.63,
+              13.58
+            ],
+            "sec_per_epoch": 4.3152
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 11.75,
+            "final_acc": 11.75,
+            "history": [
+              9.73,
+              11.75
+            ],
+            "sec_per_epoch": 4.2867
+          },
+          {
+            "lr": 1.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.7869
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 21.69,
+            "final_acc": 21.09,
+            "history": [
+              10.63,
+              13.58,
+              14.77,
+              15.74,
+              17.67,
+              16.38,
+              18.01,
+              18.76,
+              19.83,
+              20.91,
+              21.69,
+              21.09
+            ],
+            "sec_per_epoch": 4.2713
+          }
+        ]
+      },
+      "dfa__sgd_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 21.44,
+        "final_acc": 21.18,
+        "diverged": false,
+        "history": [
+          10.58,
+          13.71,
+          14.59,
+          16.0,
+          17.58,
+          16.49,
+          18.0,
+          18.86,
+          19.95,
+          20.98,
+          21.44,
+          21.18
+        ],
+        "sec_per_epoch": 4.7331,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 11.82,
+            "final_acc": 11.82,
+            "history": [
+              8.51,
+              11.82
+            ],
+            "sec_per_epoch": 4.774
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 13.71,
+            "final_acc": 13.71,
+            "history": [
+              10.58,
+              13.71
+            ],
+            "sec_per_epoch": 4.7664
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 12.32,
+            "final_acc": 12.32,
+            "history": [
+              9.96,
+              12.32
+            ],
+            "sec_per_epoch": 4.771
+          },
+          {
+            "lr": 1.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.8021
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 21.44,
+            "final_acc": 21.18,
+            "history": [
+              10.58,
+              13.71,
+              14.59,
+              16.0,
+              17.58,
+              16.49,
+              18.0,
+              18.86,
+              19.95,
+              20.98,
+              21.44,
+              21.18
+            ],
+            "sec_per_epoch": 4.7331
+          }
+        ]
+      },
+      "dfa__ns_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "ns_sr",
+        "precision": "fp16",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 34.23,
+        "final_acc": 34.1,
+        "diverged": false,
+        "history": [
+          23.96,
+          28.08,
+          27.78,
+          31.75,
+          32.62,
+          32.61,
+          33.35,
+          33.73,
+          34.18,
+          34.0,
+          34.23,
+          34.1
+        ],
+        "sec_per_epoch": 5.8976,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 20.44,
+            "final_acc": 20.44,
+            "history": [
+              14.01,
+              20.44
+            ],
+            "sec_per_epoch": 5.9136
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 25.17,
+            "final_acc": 25.17,
+            "history": [
+              19.68,
+              25.17
+            ],
+            "sec_per_epoch": 5.9053
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 28.08,
+            "final_acc": 28.08,
+            "history": [
+              23.96,
+              28.08
+            ],
+            "sec_per_epoch": 5.9161
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 28.12,
+            "final_acc": 28.12,
+            "history": [
+              23.49,
+              28.12
+            ],
+            "sec_per_epoch": 5.9057
+          },
+          {
+            "lr": 0.48,
+            "diverged": false,
+            "best_acc": 24.44,
+            "final_acc": 24.44,
+            "history": [
+              22.37,
+              24.44
+            ],
+            "sec_per_epoch": 5.9123
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 32.39,
+            "final_acc": 31.89,
+            "history": [
+              23.49,
+              28.12,
+              28.99,
+              31.94,
+              32.23,
+              31.71,
+              32.39,
+              32.17,
+              32.29,
+              32.1,
+              32.18,
+              31.89
+            ],
+            "sec_per_epoch": 5.9223
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 34.23,
+            "final_acc": 34.1,
+            "history": [
+              23.96,
+              28.08,
+              27.78,
+              31.75,
+              32.62,
+              32.61,
+              33.35,
+              33.73,
+              34.18,
+              34.0,
+              34.23,
+              34.1
+            ],
+            "sec_per_epoch": 5.8976
+          }
+        ]
+      },
+      "ndfa__sgd": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd",
+        "precision": "fp16",
+        "ndfa_rank": 32,
+        "best_lr": 0.3,
+        "best_acc": 33.01,
+        "final_acc": 33.01,
+        "diverged": false,
+        "history": [
+          14.55,
+          20.85,
+          22.7,
+          24.67,
+          25.88,
+          27.14,
+          30.12,
+          29.66,
+          30.49,
+          32.31,
+          32.64,
+          33.01
+        ],
+        "sec_per_epoch": 7.189,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 14.62,
+            "final_acc": 14.62,
+            "history": [
+              9.54,
+              14.62
+            ],
+            "sec_per_epoch": 7.23
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 18.7,
+            "final_acc": 18.7,
+            "history": [
+              14.11,
+              18.7
+            ],
+            "sec_per_epoch": 7.2023
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 20.85,
+            "final_acc": 20.85,
+            "history": [
+              14.55,
+              20.85
+            ],
+            "sec_per_epoch": 7.2184
+          },
+          {
+            "lr": 1.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.2965
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 33.01,
+            "final_acc": 33.01,
+            "history": [
+              14.55,
+              20.85,
+              22.7,
+              24.67,
+              25.88,
+              27.14,
+              30.12,
+              29.66,
+              30.49,
+              32.31,
+              32.64,
+              33.01
+            ],
+            "sec_per_epoch": 7.189
+          }
+        ]
+      },
+      "ndfa__sgd_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp16",
+        "ndfa_rank": 32,
+        "best_lr": 0.3,
+        "best_acc": 32.9,
+        "final_acc": 32.9,
+        "diverged": false,
+        "history": [
+          14.72,
+          20.59,
+          22.78,
+          25.19,
+          24.97,
+          26.89,
+          30.07,
+          29.89,
+          30.78,
+          31.68,
+          32.1,
+          32.9
+        ],
+        "sec_per_epoch": 7.9094,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 14.54,
+            "final_acc": 14.54,
+            "history": [
+              9.52,
+              14.54
+            ],
+            "sec_per_epoch": 7.9069
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 18.69,
+            "final_acc": 18.69,
+            "history": [
+              14.15,
+              18.69
+            ],
+            "sec_per_epoch": 7.8946
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 20.59,
+            "final_acc": 20.59,
+            "history": [
+              14.72,
+              20.59
+            ],
+            "sec_per_epoch": 7.8918
+          },
+          {
+            "lr": 1.0,
+            "diverged": true,
+            "best_acc": 0.0,
+            "final_acc": 0.0,
+            "history": [],
+            "sec_per_epoch": 0.3181
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 32.9,
+            "final_acc": 32.9,
+            "history": [
+              14.72,
+              20.59,
+              22.78,
+              25.19,
+              24.97,
+              26.89,
+              30.07,
+              29.89,
+              30.78,
+              31.68,
+              32.1,
+              32.9
+            ],
+            "sec_per_epoch": 7.9094
+          }
+        ]
+      },
+      "ndfa__ns_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "ns_sr",
+        "precision": "fp16",
+        "ndfa_rank": 32,
+        "best_lr": 0.12,
+        "best_acc": 38.77,
+        "final_acc": 37.99,
+        "diverged": false,
+        "history": [
+          25.91,
+          30.77,
+          34.73,
+          36.01,
+          37.42,
+          37.46,
+          38.23,
+          37.68,
+          38.77,
+          38.48,
+          38.31,
+          37.99
+        ],
+        "sec_per_epoch": 9.2937,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 24.65,
+            "final_acc": 24.65,
+            "history": [
+              17.1,
+              24.65
+            ],
+            "sec_per_epoch": 9.6292
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 29.62,
+            "final_acc": 29.62,
+            "history": [
+              23.58,
+              29.62
+            ],
+            "sec_per_epoch": 11.9009
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 30.77,
+            "final_acc": 30.77,
+            "history": [
+              25.91,
+              30.77
+            ],
+            "sec_per_epoch": 11.2608
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 30.4,
+            "final_acc": 30.4,
+            "history": [
+              25.75,
+              30.4
+            ],
+            "sec_per_epoch": 10.2605
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 38.77,
+            "final_acc": 37.99,
+            "history": [
+              25.91,
+              30.77,
+              34.73,
+              36.01,
+              37.42,
+              37.46,
+              38.23,
+              37.68,
+              38.77,
+              38.48,
+              38.31,
+              37.99
+            ],
+            "sec_per_epoch": 9.2937
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 36.22,
+            "final_acc": 35.66,
+            "history": [
+              25.75,
+              30.4,
+              33.81,
+              35.31,
+              35.23,
+              35.6,
+              36.16,
+              35.95,
+              35.89,
+              36.22,
+              35.74,
+              35.66
+            ],
+            "sec_per_epoch": 9.3041
+          }
+        ]
+      }
+    },
+    "marginals": {
+      "sr_effect_by_credit": {
+        "bp": 0.33,
+        "dfa": -0.25,
+        "ndfa": -0.11
+      },
+      "ns_effect_by_credit": {
+        "bp": 6.47,
+        "dfa": 12.79,
+        "ndfa": 5.87
+      },
+      "ndfa_minus_dfa_by_update": {
+        "sgd": 11.32,
+        "sgd_sr": 11.46,
+        "ns_sr": 4.54
+      },
+      "bp_minus_ndfa_by_update": {
+        "sgd": 1.73,
+        "sgd_sr": 2.17,
+        "ns_sr": 2.77
+      },
+      "mean_sr_effect": -0.01,
+      "mean_ns_effect": 8.38,
+      "mean_ndfa_minus_dfa": 9.11,
+      "mean_bp_minus_ndfa": 2.22
+    }
+  },
+  "vit_fp8": {
+    "title": "CIFAR-100 VisionTransformer (patch=8, depth=3, rank=32) [FP8]",
+    "task": "vit",
+    "precision": "fp8",
+    "ndfa_rank": 32,
+    "epochs": 12,
+    "tune_epochs": 2,
+    "batch_size": 256,
+    "weight_decay": 0.0001,
+    "cells": {
+      "bp__sgd": {
+        "credit_mode": "bp",
+        "update_mode": "sgd",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.3,
+        "best_acc": 35.2,
+        "final_acc": 35.2,
+        "diverged": false,
+        "history": [
+          14.06,
+          20.06,
+          21.85,
+          24.78,
+          24.07,
+          26.04,
+          30.78,
+          31.33,
+          32.8,
+          33.83,
+          34.17,
+          35.2
+        ],
+        "sec_per_epoch": 4.7614,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 3.79,
+            "final_acc": 3.79,
+            "history": [
+              2.92,
+              3.79
+            ],
+            "sec_per_epoch": 4.8274
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 13.23,
+            "final_acc": 13.23,
+            "history": [
+              8.72,
+              13.23
+            ],
+            "sec_per_epoch": 4.788
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 20.06,
+            "final_acc": 20.06,
+            "history": [
+              14.06,
+              20.06
+            ],
+            "sec_per_epoch": 4.7688
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 1.0,
+            "final_acc": 1.0,
+            "history": [
+              1.0,
+              1.0
+            ],
+            "sec_per_epoch": 4.7771
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 35.2,
+            "final_acc": 35.2,
+            "history": [
+              14.06,
+              20.06,
+              21.85,
+              24.78,
+              24.07,
+              26.04,
+              30.78,
+              31.33,
+              32.8,
+              33.83,
+              34.17,
+              35.2
+            ],
+            "sec_per_epoch": 4.7614
+          }
+        ]
+      },
+      "bp__sgd_sr": {
+        "credit_mode": "bp",
+        "update_mode": "sgd_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 34.7,
+        "final_acc": 34.7,
+        "diverged": false,
+        "history": [
+          15.37,
+          22.62,
+          24.59,
+          27.08,
+          28.32,
+          29.54,
+          32.48,
+          32.6,
+          32.89,
+          34.68,
+          33.82,
+          34.7
+        ],
+        "sec_per_epoch": 5.3757,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 17.27,
+            "final_acc": 17.27,
+            "history": [
+              11.35,
+              17.27
+            ],
+            "sec_per_epoch": 5.388
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 22.62,
+            "final_acc": 22.62,
+            "history": [
+              15.37,
+              22.62
+            ],
+            "sec_per_epoch": 5.4003
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 22.94,
+            "final_acc": 22.94,
+            "history": [
+              17.56,
+              22.94
+            ],
+            "sec_per_epoch": 5.3947
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 1.0,
+            "final_acc": 1.0,
+            "history": [
+              1.0,
+              1.0
+            ],
+            "sec_per_epoch": 5.382
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 33.87,
+            "final_acc": 33.87,
+            "history": [
+              17.56,
+              22.94,
+              24.79,
+              26.82,
+              28.19,
+              29.85,
+              30.89,
+              31.72,
+              33.12,
+              33.6,
+              32.96,
+              33.87
+            ],
+            "sec_per_epoch": 5.3711
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 34.7,
+            "final_acc": 34.7,
+            "history": [
+              15.37,
+              22.62,
+              24.59,
+              27.08,
+              28.32,
+              29.54,
+              32.48,
+              32.6,
+              32.89,
+              34.68,
+              33.82,
+              34.7
+            ],
+            "sec_per_epoch": 5.3757
+          }
+        ]
+      },
+      "bp__ns_sr": {
+        "credit_mode": "bp",
+        "update_mode": "ns_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 39.29,
+        "final_acc": 39.28,
+        "diverged": false,
+        "history": [
+          28.52,
+          32.81,
+          35.85,
+          38.1,
+          38.35,
+          39.0,
+          39.16,
+          38.56,
+          38.72,
+          39.29,
+          39.22,
+          39.28
+        ],
+        "sec_per_epoch": 6.4019,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 27.37,
+            "final_acc": 27.37,
+            "history": [
+              21.04,
+              27.37
+            ],
+            "sec_per_epoch": 6.412
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 31.84,
+            "final_acc": 31.84,
+            "history": [
+              25.68,
+              31.84
+            ],
+            "sec_per_epoch": 6.4279
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 32.81,
+            "final_acc": 32.81,
+            "history": [
+              28.52,
+              32.81
+            ],
+            "sec_per_epoch": 6.4101
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 32.71,
+            "final_acc": 32.71,
+            "history": [
+              28.19,
+              32.71
+            ],
+            "sec_per_epoch": 6.417
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 39.29,
+            "final_acc": 39.28,
+            "history": [
+              28.52,
+              32.81,
+              35.85,
+              38.1,
+              38.35,
+              39.0,
+              39.16,
+              38.56,
+              38.72,
+              39.29,
+              39.22,
+              39.28
+            ],
+            "sec_per_epoch": 6.4019
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 38.79,
+            "final_acc": 38.4,
+            "history": [
+              28.19,
+              32.71,
+              34.13,
+              36.85,
+              36.81,
+              37.6,
+              37.17,
+              38.01,
+              37.58,
+              38.24,
+              38.79,
+              38.4
+            ],
+            "sec_per_epoch": 6.4084
+          }
+        ]
+      },
+      "dfa__sgd": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 15.33,
+        "final_acc": 15.26,
+        "diverged": false,
+        "history": [
+          7.69,
+          10.03,
+          9.96,
+          11.7,
+          13.7,
+          14.07,
+          13.61,
+          14.51,
+          15.29,
+          15.02,
+          15.33,
+          15.26
+        ],
+        "sec_per_epoch": 4.2661,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 3.97,
+            "final_acc": 3.97,
+            "history": [
+              3.21,
+              3.97
+            ],
+            "sec_per_epoch": 4.2742
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 10.03,
+            "final_acc": 10.03,
+            "history": [
+              7.69,
+              10.03
+            ],
+            "sec_per_epoch": 4.2824
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 10.33,
+            "final_acc": 10.33,
+            "history": [
+              9.16,
+              10.33
+            ],
+            "sec_per_epoch": 4.2817
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 5.82,
+            "final_acc": 5.82,
+            "history": [
+              2.56,
+              5.82
+            ],
+            "sec_per_epoch": 4.2829
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 12.35,
+            "final_acc": 11.55,
+            "history": [
+              9.16,
+              10.33,
+              12.35,
+              8.02,
+              5.44,
+              8.33,
+              7.88,
+              7.26,
+              8.93,
+              11.47,
+              9.79,
+              11.55
+            ],
+            "sec_per_epoch": 4.2657
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 15.33,
+            "final_acc": 15.26,
+            "history": [
+              7.69,
+              10.03,
+              9.96,
+              11.7,
+              13.7,
+              14.07,
+              13.61,
+              14.51,
+              15.29,
+              15.02,
+              15.33,
+              15.26
+            ],
+            "sec_per_epoch": 4.2661
+          }
+        ]
+      },
+      "dfa__sgd_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.1,
+        "best_acc": 22.02,
+        "final_acc": 22.02,
+        "diverged": false,
+        "history": [
+          10.54,
+          13.19,
+          14.34,
+          15.51,
+          16.84,
+          16.39,
+          17.59,
+          19.34,
+          20.21,
+          21.39,
+          21.65,
+          22.02
+        ],
+        "sec_per_epoch": 4.8424,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 11.76,
+            "final_acc": 11.76,
+            "history": [
+              8.58,
+              11.76
+            ],
+            "sec_per_epoch": 4.8763
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 13.19,
+            "final_acc": 13.19,
+            "history": [
+              10.54,
+              13.19
+            ],
+            "sec_per_epoch": 4.8751
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 10.91,
+            "final_acc": 10.82,
+            "history": [
+              10.91,
+              10.82
+            ],
+            "sec_per_epoch": 4.8617
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 6.6,
+            "final_acc": 6.6,
+            "history": [
+              4.01,
+              6.6
+            ],
+            "sec_per_epoch": 4.8731
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 22.02,
+            "final_acc": 22.02,
+            "history": [
+              10.54,
+              13.19,
+              14.34,
+              15.51,
+              16.84,
+              16.39,
+              17.59,
+              19.34,
+              20.21,
+              21.39,
+              21.65,
+              22.02
+            ],
+            "sec_per_epoch": 4.8424
+          }
+        ]
+      },
+      "dfa__ns_sr": {
+        "credit_mode": "dfa",
+        "update_mode": "ns_sr",
+        "precision": "fp8",
+        "ndfa_rank": null,
+        "best_lr": 0.12,
+        "best_acc": 31.82,
+        "final_acc": 31.54,
+        "diverged": false,
+        "history": [
+          22.63,
+          26.62,
+          26.79,
+          29.2,
+          29.52,
+          29.77,
+          30.73,
+          30.67,
+          31.04,
+          31.62,
+          31.82,
+          31.54
+        ],
+        "sec_per_epoch": 5.8659,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 20.29,
+            "final_acc": 20.29,
+            "history": [
+              14.26,
+              20.29
+            ],
+            "sec_per_epoch": 5.8987
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 24.44,
+            "final_acc": 24.44,
+            "history": [
+              19.05,
+              24.44
+            ],
+            "sec_per_epoch": 5.9414
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 26.62,
+            "final_acc": 26.62,
+            "history": [
+              22.63,
+              26.62
+            ],
+            "sec_per_epoch": 5.9394
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 27.0,
+            "final_acc": 27.0,
+            "history": [
+              21.77,
+              27.0
+            ],
+            "sec_per_epoch": 5.8913
+          },
+          {
+            "lr": 0.48,
+            "diverged": false,
+            "best_acc": 23.29,
+            "final_acc": 23.29,
+            "history": [
+              21.36,
+              23.29
+            ],
+            "sec_per_epoch": 5.9066
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 31.1,
+            "final_acc": 31.1,
+            "history": [
+              21.77,
+              27.0,
+              26.91,
+              27.37,
+              29.47,
+              29.47,
+              30.37,
+              30.3,
+              30.24,
+              30.62,
+              30.48,
+              31.1
+            ],
+            "sec_per_epoch": 5.8753
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 31.82,
+            "final_acc": 31.54,
+            "history": [
+              22.63,
+              26.62,
+              26.79,
+              29.2,
+              29.52,
+              29.77,
+              30.73,
+              30.67,
+              31.04,
+              31.62,
+              31.82,
+              31.54
+            ],
+            "sec_per_epoch": 5.8659
+          }
+        ]
+      },
+      "ndfa__sgd": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd",
+        "precision": "fp8",
+        "ndfa_rank": 32,
+        "best_lr": 0.3,
+        "best_acc": 28.68,
+        "final_acc": 28.68,
+        "diverged": false,
+        "history": [
+          12.39,
+          13.71,
+          18.51,
+          18.77,
+          20.75,
+          19.41,
+          24.09,
+          23.68,
+          25.77,
+          27.39,
+          28.28,
+          28.68
+        ],
+        "sec_per_epoch": 7.1841,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 3.8,
+            "final_acc": 3.8,
+            "history": [
+              2.97,
+              3.8
+            ],
+            "sec_per_epoch": 7.1894
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 11.34,
+            "final_acc": 11.34,
+            "history": [
+              7.67,
+              11.34
+            ],
+            "sec_per_epoch": 7.1995
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 13.71,
+            "final_acc": 13.71,
+            "history": [
+              12.39,
+              13.71
+            ],
+            "sec_per_epoch": 7.188
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 1.49,
+            "final_acc": 1.0,
+            "history": [
+              1.49,
+              1.0
+            ],
+            "sec_per_epoch": 7.1744
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 28.68,
+            "final_acc": 28.68,
+            "history": [
+              12.39,
+              13.71,
+              18.51,
+              18.77,
+              20.75,
+              19.41,
+              24.09,
+              23.68,
+              25.77,
+              27.39,
+              28.28,
+              28.68
+            ],
+            "sec_per_epoch": 7.1841
+          }
+        ]
+      },
+      "ndfa__sgd_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "sgd_sr",
+        "precision": "fp8",
+        "ndfa_rank": 32,
+        "best_lr": 0.3,
+        "best_acc": 29.66,
+        "final_acc": 29.66,
+        "diverged": false,
+        "history": [
+          14.36,
+          19.14,
+          21.23,
+          22.53,
+          23.9,
+          25.7,
+          25.42,
+          25.78,
+          27.46,
+          28.66,
+          28.06,
+          29.66
+        ],
+        "sec_per_epoch": 8.0097,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 14.19,
+            "final_acc": 14.19,
+            "history": [
+              9.29,
+              14.19
+            ],
+            "sec_per_epoch": 8.011
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 18.96,
+            "final_acc": 18.96,
+            "history": [
+              13.69,
+              18.96
+            ],
+            "sec_per_epoch": 8.0288
+          },
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 19.14,
+            "final_acc": 19.14,
+            "history": [
+              14.36,
+              19.14
+            ],
+            "sec_per_epoch": 8.0387
+          },
+          {
+            "lr": 1.0,
+            "diverged": false,
+            "best_acc": 1.59,
+            "final_acc": 1.14,
+            "history": [
+              1.59,
+              1.14
+            ],
+            "sec_per_epoch": 8.0224
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.3,
+            "diverged": false,
+            "best_acc": 29.66,
+            "final_acc": 29.66,
+            "history": [
+              14.36,
+              19.14,
+              21.23,
+              22.53,
+              23.9,
+              25.7,
+              25.42,
+              25.78,
+              27.46,
+              28.66,
+              28.06,
+              29.66
+            ],
+            "sec_per_epoch": 8.0097
+          },
+          {
+            "lr": 0.1,
+            "diverged": false,
+            "best_acc": 29.0,
+            "final_acc": 28.96,
+            "history": [
+              13.69,
+              18.96,
+              20.6,
+              21.11,
+              24.51,
+              23.81,
+              27.05,
+              26.22,
+              28.09,
+              28.47,
+              29.0,
+              28.96
+            ],
+            "sec_per_epoch": 8.0057
+          }
+        ]
+      },
+      "ndfa__ns_sr": {
+        "credit_mode": "ndfa",
+        "update_mode": "ns_sr",
+        "precision": "fp8",
+        "ndfa_rank": 32,
+        "best_lr": 0.12,
+        "best_acc": 35.83,
+        "final_acc": 34.9,
+        "diverged": false,
+        "history": [
+          23.29,
+          30.45,
+          32.54,
+          32.73,
+          33.45,
+          33.33,
+          35.13,
+          34.9,
+          35.15,
+          35.83,
+          35.15,
+          34.9
+        ],
+        "sec_per_epoch": 9.5285,
+        "stage1_sweep": [
+          {
+            "lr": 0.03,
+            "diverged": false,
+            "best_acc": 23.27,
+            "final_acc": 23.27,
+            "history": [
+              16.65,
+              23.27
+            ],
+            "sec_per_epoch": 9.5746
+          },
+          {
+            "lr": 0.06,
+            "diverged": false,
+            "best_acc": 29.2,
+            "final_acc": 29.2,
+            "history": [
+              22.86,
+              29.2
+            ],
+            "sec_per_epoch": 9.5606
+          },
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 30.45,
+            "final_acc": 30.45,
+            "history": [
+              23.29,
+              30.45
+            ],
+            "sec_per_epoch": 9.572
+          },
+          {
+            "lr": 0.24,
+            "diverged": false,
+            "best_acc": 28.82,
+            "final_acc": 28.82,
+            "history": [
+              23.5,
+              28.82
+            ],
+            "sec_per_epoch": 9.5579
+          }
+        ],
+        "stage2_runs": [
+          {
+            "lr": 0.12,
+            "diverged": false,
+            "best_acc": 35.83,
+            "final_acc": 34.9,
+            "history": [
+              23.29,
+              30.45,
+              32.54,
+              32.73,
+              33.45,
+              33.33,
+              35.13,
+              34.9,
+              35.15,
+              35.83,
+              35.15,
+              34.9
+            ],
+            "sec_per_epoch": 9.5285
+          }
+        ]
+      }
+    },
+    "marginals": {
+      "sr_effect_by_credit": {
+        "bp": -0.5,
+        "dfa": 6.69,
+        "ndfa": 0.98
+      },
+      "ns_effect_by_credit": {
+        "bp": 4.59,
+        "dfa": 9.8,
+        "ndfa": 6.17
+      },
+      "ndfa_minus_dfa_by_update": {
+        "sgd": 13.35,
+        "sgd_sr": 7.64,
+        "ns_sr": 4.01
+      },
+      "bp_minus_ndfa_by_update": {
+        "sgd": 6.52,
+        "sgd_sr": 5.04,
+        "ns_sr": 3.46
+      },
+      "mean_sr_effect": 2.39,
+      "mean_ns_effect": 6.85,
+      "mean_ndfa_minus_dfa": 8.33,
+      "mean_bp_minus_ndfa": 5.01
+    }
+  }
+}

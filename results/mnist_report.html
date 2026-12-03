@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gray-AP MNIST Benchmark Report</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .box {
+    background: var(--card);
+    color: var(--card-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    opacity: 0.72;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chart-note {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 8px;
+    font-size: 11.5px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  svg.chart {
+    width: 100%;
+    display: block;
+    overflow: visible;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    opacity: 0.78;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  td.num, th.num {
+    text-align: right;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--secondary);
+    color: var(--secondary-foreground, var(--foreground));
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-grid">
+    <div class="box">
+      <div class="kpi-label">Gray-AP (8-bit, group)</div>
+      <div class="kpi-val" style="color: var(--chart-1);">97.38%</div>
+      <div class="kpi-sub">BPなし・層並列・整数重み</div>
+    </div>
+    <div class="box">
+      <div class="kpi-label">Gray-AP (8-bit, sparse)</div>
+      <div class="kpi-val" style="color: var(--chart-4);">97.57%</div>
+      <div class="kpi-sub">符号なし疎到達 (k=2)</div>
+    </div>
+    <div class="box">
+      <div class="kpi-label">Binary-AP (8-bit, 対照)</div>
+      <div class="kpi-val" style="color: var(--destructive);">15.01%</div>
+      <div class="kpi-sub">通常2進 (ハミング崖で崩壊)</div>
+    </div>
+    <div class="box">
+      <div class="kpi-label">BP + Adam (float32)</div>
+      <div class="kpi-val" style="color: var(--chart-3);">97.82%</div>
+      <div class="kpi-sub">標準誤差逆伝播ベースライン</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="chart-head">
+      <div class="chart-title">MNIST Test Accuracy 推移 (15 Epochs, 784→500→500→10)</div>
+      <div class="chart-note">Hard 量子化推論精度 (lr=0.1, max_w_step_frac=0.01)</div>
+    </div>
+    <svg id="curve-svg" class="chart" height="270" viewBox="0 0 680 270" preserveAspectRatio="none"></svg>
+    <div id="curve-legend" class="legend"></div>
+  </div>
+
+  <div class="box">
+    <div class="chart-head">
+      <div class="chart-title">ビット幅スイープ (2/4/6/8-bit) &amp; Soft / Hard・構造比較</div>
+      <div class="chart-note">最終エポック Test Accuracy (%)</div>
+    </div>
+    <svg id="bar-svg" class="chart" height="240" viewBox="0 0 680 240" preserveAspectRatio="none"></svg>
+    <div id="bar-legend" class="legend"></div>
+  </div>
+
+  <div class="box">
+    <div class="chart-head">
+      <div class="chart-title">全実験サマリー &amp; 1ステップ最大整数跳躍幅 (L1)</div>
+      <div class="chart-note">Device: mps</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>手法 / 条件</th>
+            <th>符号・ルーティング</th>
+            <th class="num">Hard 最終</th>
+            <th class="num">Soft 最終</th>
+            <th class="num">Hard Best</th>
+            <th class="num">最大跳躍 (|Δq|&gt;1)</th>
+            <th class="num">秒/ep</th>
+          </tr>
+        </thead>
+        <tbody id="summary-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"device_info": {"mps_available": true, "mps_ok": true, "mps_1epoch_sec": 3.5111, "mps_1epoch_acc": 0.9202, "cpu_1epoch_sec": 4.6028, "cpu_1epoch_acc": 0.9253, "selected_device": "mps"}, "chosen_lr": 0.1, "lr_sweep": [], "experiments": [{"name": "gray_ap_group_8bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 8, "encoding": "gray", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9738, "final_test_acc_soft": 0.968, "best_test_acc_hard": 0.9748, "best_test_acc_soft": 0.968, "total_train_sec": 53.556, "avg_epoch_sec": 3.5704, "jump_stats": {"max_int_jump": 6, "frac_jump_gt1": 0.1155, "nonzero_transitions": 2076495}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.7662, "num_params": 392000}, "1.bias": {"min": -6, "max": 30, "unique_values": 37, "frac_changed_from_init": 0.968, "num_params": 500}, "3.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.9839, "num_params": 250000}, "3.bias": {"min": -8, "max": 32, "unique_values": 39, "frac_changed_from_init": 0.992, "num_params": 500}, "5.weight": {"min": -128, "max": 127, "unique_values": 210, "frac_changed_from_init": 0.9956, "num_params": 5000}, "5.bias": {"min": -9, "max": 14, "unique_values": 7, "frac_changed_from_init": 1.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.47473, "train_acc": 0.8615, "test_acc_hard": 0.9283, "test_acc_soft": 0.9196, "epoch_sec": 3.8996}, {"epoch": 2, "train_loss": 0.21428, "train_acc": 0.93593, "test_acc_hard": 0.9464, "test_acc_soft": 0.9411, "epoch_sec": 3.5437}, {"epoch": 3, "train_loss": 0.16187, "train_acc": 0.95258, "test_acc_hard": 0.9558, "test_acc_soft": 0.95, "epoch_sec": 3.544}, {"epoch": 4, "train_loss": 0.1306, "train_acc": 0.9619, "test_acc_hard": 0.9592, "test_acc_soft": 0.9518, "epoch_sec": 3.5693}, {"epoch": 5, "train_loss": 0.11001, "train_acc": 0.96747, "test_acc_hard": 0.9631, "test_acc_soft": 0.9529, "epoch_sec": 3.5457}, {"epoch": 6, "train_loss": 0.09484, "train_acc": 0.97232, "test_acc_hard": 0.9675, "test_acc_soft": 0.9607, "epoch_sec": 3.5458}, {"epoch": 7, "train_loss": 0.08374, "train_acc": 0.97615, "test_acc_hard": 0.9692, "test_acc_soft": 0.9595, "epoch_sec": 3.5416}, {"epoch": 8, "train_loss": 0.07473, "train_acc": 0.97813, "test_acc_hard": 0.9694, "test_acc_soft": 0.9626, "epoch_sec": 3.5379}, {"epoch": 9, "train_loss": 0.06737, "train_acc": 0.98038, "test_acc_hard": 0.9701, "test_acc_soft": 0.9556, "epoch_sec": 3.5409}, {"epoch": 10, "train_loss": 0.06099, "train_acc": 0.98253, "test_acc_hard": 0.9714, "test_acc_soft": 0.9625, "epoch_sec": 3.5467}, {"epoch": 11, "train_loss": 0.05531, "train_acc": 0.9844, "test_acc_hard": 0.9713, "test_acc_soft": 0.9625, "epoch_sec": 3.5404}, {"epoch": 12, "train_loss": 0.05077, "train_acc": 0.98553, "test_acc_hard": 0.973, "test_acc_soft": 0.9657, "epoch_sec": 3.5441}, {"epoch": 13, "train_loss": 0.0468, "train_acc": 0.98695, "test_acc_hard": 0.9735, "test_acc_soft": 0.9642, "epoch_sec": 3.5697}, {"epoch": 14, "train_loss": 0.04247, "train_acc": 0.9885, "test_acc_hard": 0.9748, "test_acc_soft": 0.9647, "epoch_sec": 3.5399}, {"epoch": 15, "train_loss": 0.03918, "train_acc": 0.9898, "test_acc_hard": 0.9738, "test_acc_soft": 0.968, "epoch_sec": 3.5461}]}, {"name": "gray_ap_group_8bit_soft", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 8, "encoding": "gray", "decode_mode": "soft", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9324, "final_test_acc_soft": 0.9689, "best_test_acc_hard": 0.9506, "best_test_acc_soft": 0.9701, "total_train_sec": 51.59, "avg_epoch_sec": 3.4394, "jump_stats": {"max_int_jump": 6, "frac_jump_gt1": 0.1137, "nonzero_transitions": 1974762}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.787, "num_params": 392000}, "1.bias": {"min": -5, "max": 44, "unique_values": 48, "frac_changed_from_init": 0.99, "num_params": 500}, "3.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.988, "num_params": 250000}, "3.bias": {"min": -9, "max": 45, "unique_values": 50, "frac_changed_from_init": 0.994, "num_params": 500}, "5.weight": {"min": -128, "max": 127, "unique_values": 220, "frac_changed_from_init": 0.9964, "num_params": 5000}, "5.bias": {"min": -14, "max": 20, "unique_values": 9, "frac_changed_from_init": 1.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.65273, "train_acc": 0.8105, "test_acc_hard": 0.89, "test_acc_soft": 0.9162, "epoch_sec": 3.5212}, {"epoch": 2, "train_loss": 0.26576, "train_acc": 0.92227, "test_acc_hard": 0.9149, "test_acc_soft": 0.9328, "epoch_sec": 3.4194}, {"epoch": 3, "train_loss": 0.21526, "train_acc": 0.93747, "test_acc_hard": 0.9205, "test_acc_soft": 0.9427, "epoch_sec": 3.4223}, {"epoch": 4, "train_loss": 0.18133, "train_acc": 0.94685, "test_acc_hard": 0.9298, "test_acc_soft": 0.9457, "epoch_sec": 3.5038}, {"epoch": 5, "train_loss": 0.15686, "train_acc": 0.95433, "test_acc_hard": 0.9341, "test_acc_soft": 0.949, "epoch_sec": 3.4213}, {"epoch": 6, "train_loss": 0.13901, "train_acc": 0.9587, "test_acc_hard": 0.9356, "test_acc_soft": 0.956, "epoch_sec": 3.4248}, {"epoch": 7, "train_loss": 0.12418, "train_acc": 0.96357, "test_acc_hard": 0.9394, "test_acc_soft": 0.9605, "epoch_sec": 3.4444}, {"epoch": 8, "train_loss": 0.11214, "train_acc": 0.96737, "test_acc_hard": 0.9319, "test_acc_soft": 0.9624, "epoch_sec": 3.4382}, {"epoch": 9, "train_loss": 0.10268, "train_acc": 0.9707, "test_acc_hard": 0.9459, "test_acc_soft": 0.9633, "epoch_sec": 3.4243}, {"epoch": 10, "train_loss": 0.0941, "train_acc": 0.97258, "test_acc_hard": 0.9444, "test_acc_soft": 0.967, "epoch_sec": 3.4202}, {"epoch": 11, "train_loss": 0.08672, "train_acc": 0.97505, "test_acc_hard": 0.9474, "test_acc_soft": 0.9663, "epoch_sec": 3.4252}, {"epoch": 12, "train_loss": 0.081, "train_acc": 0.976, "test_acc_hard": 0.9403, "test_acc_soft": 0.9667, "epoch_sec": 3.4271}, {"epoch": 13, "train_loss": 0.0759, "train_acc": 0.97758, "test_acc_hard": 0.9424, "test_acc_soft": 0.9683, "epoch_sec": 3.425}, {"epoch": 14, "train_loss": 0.07008, "train_acc": 0.97948, "test_acc_hard": 0.9506, "test_acc_soft": 0.9701, "epoch_sec": 3.4305}, {"epoch": 15, "train_loss": 0.06563, "train_acc": 0.98148, "test_acc_hard": 0.9324, "test_acc_soft": 0.9689, "epoch_sec": 3.4429}]}, {"name": "gray_ap_group_2bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 2, "encoding": "gray", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9705, "final_test_acc_soft": 0.3298, "best_test_acc_hard": 0.9708, "best_test_acc_soft": 0.4366, "total_train_sec": 18.601, "avg_epoch_sec": 1.24, "jump_stats": {"max_int_jump": 1, "frac_jump_gt1": 0.0, "nonzero_transitions": 65908}, "integer_weight_stats": {"1.weight": {"min": -2, "max": 1, "unique_values": 4, "frac_changed_from_init": 0.3018, "num_params": 392000}, "1.bias": {"min": 0, "max": 1, "unique_values": 2, "frac_changed_from_init": 0.004, "num_params": 500}, "3.weight": {"min": -2, "max": 1, "unique_values": 4, "frac_changed_from_init": 0.4502, "num_params": 250000}, "3.bias": {"min": 0, "max": 1, "unique_values": 2, "frac_changed_from_init": 0.076, "num_params": 500}, "5.weight": {"min": -2, "max": 1, "unique_values": 4, "frac_changed_from_init": 0.8604, "num_params": 5000}, "5.bias": {"min": 0, "max": 0, "unique_values": 1, "frac_changed_from_init": 0.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.43491, "train_acc": 0.87073, "test_acc_hard": 0.9252, "test_acc_soft": 0.3575, "epoch_sec": 1.2758}, {"epoch": 2, "train_loss": 0.2222, "train_acc": 0.93437, "test_acc_hard": 0.9412, "test_acc_soft": 0.4366, "epoch_sec": 1.2326}, {"epoch": 3, "train_loss": 0.17826, "train_acc": 0.9473, "test_acc_hard": 0.9527, "test_acc_soft": 0.2927, "epoch_sec": 1.2341}, {"epoch": 4, "train_loss": 0.15107, "train_acc": 0.95532, "test_acc_hard": 0.952, "test_acc_soft": 0.2894, "epoch_sec": 1.2281}, {"epoch": 5, "train_loss": 0.13271, "train_acc": 0.96095, "test_acc_hard": 0.9568, "test_acc_soft": 0.2837, "epoch_sec": 1.2317}, {"epoch": 6, "train_loss": 0.11848, "train_acc": 0.96452, "test_acc_hard": 0.9594, "test_acc_soft": 0.2626, "epoch_sec": 1.2358}, {"epoch": 7, "train_loss": 0.10626, "train_acc": 0.96895, "test_acc_hard": 0.9651, "test_acc_soft": 0.2731, "epoch_sec": 1.2427}, {"epoch": 8, "train_loss": 0.09805, "train_acc": 0.97048, "test_acc_hard": 0.9619, "test_acc_soft": 0.2872, "epoch_sec": 1.2717}, {"epoch": 9, "train_loss": 0.09156, "train_acc": 0.97222, "test_acc_hard": 0.9677, "test_acc_soft": 0.2941, "epoch_sec": 1.2346}, {"epoch": 10, "train_loss": 0.08394, "train_acc": 0.97525, "test_acc_hard": 0.9679, "test_acc_soft": 0.2881, "epoch_sec": 1.2362}, {"epoch": 11, "train_loss": 0.07822, "train_acc": 0.97728, "test_acc_hard": 0.9667, "test_acc_soft": 0.2876, "epoch_sec": 1.2367}, {"epoch": 12, "train_loss": 0.07306, "train_acc": 0.97823, "test_acc_hard": 0.9696, "test_acc_soft": 0.3123, "epoch_sec": 1.2309}, {"epoch": 13, "train_loss": 0.0691, "train_acc": 0.97955, "test_acc_hard": 0.9681, "test_acc_soft": 0.2995, "epoch_sec": 1.2393}, {"epoch": 14, "train_loss": 0.06446, "train_acc": 0.98093, "test_acc_hard": 0.9708, "test_acc_soft": 0.3043, "epoch_sec": 1.2321}, {"epoch": 15, "train_loss": 0.06128, "train_acc": 0.98233, "test_acc_hard": 0.9705, "test_acc_soft": 0.3298, "epoch_sec": 1.2383}]}, {"name": "gray_ap_group_4bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 4, "encoding": "gray", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.974, "final_test_acc_soft": 0.8716, "best_test_acc_hard": 0.9747, "best_test_acc_soft": 0.8775, "total_train_sec": 29.929, "avg_epoch_sec": 1.9952, "jump_stats": {"max_int_jump": 1, "frac_jump_gt1": 0.0, "nonzero_transitions": 204552}, "integer_weight_stats": {"1.weight": {"min": -8, "max": 7, "unique_values": 16, "frac_changed_from_init": 0.5365, "num_params": 392000}, "1.bias": {"min": 0, "max": 2, "unique_values": 3, "frac_changed_from_init": 0.37, "num_params": 500}, "3.weight": {"min": -8, "max": 7, "unique_values": 16, "frac_changed_from_init": 0.769, "num_params": 250000}, "3.bias": {"min": -1, "max": 2, "unique_values": 4, "frac_changed_from_init": 0.516, "num_params": 500}, "5.weight": {"min": -8, "max": 7, "unique_values": 16, "frac_changed_from_init": 0.9414, "num_params": 5000}, "5.bias": {"min": -1, "max": 1, "unique_values": 3, "frac_changed_from_init": 0.2, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.44158, "train_acc": 0.86855, "test_acc_hard": 0.9277, "test_acc_soft": 0.8271, "epoch_sec": 2.0373}, {"epoch": 2, "train_loss": 0.21291, "train_acc": 0.9356, "test_acc_hard": 0.9434, "test_acc_soft": 0.8708, "epoch_sec": 1.9907}, {"epoch": 3, "train_loss": 0.16212, "train_acc": 0.9518, "test_acc_hard": 0.9547, "test_acc_soft": 0.8775, "epoch_sec": 1.9838}, {"epoch": 4, "train_loss": 0.13163, "train_acc": 0.96157, "test_acc_hard": 0.9564, "test_acc_soft": 0.85, "epoch_sec": 1.9799}, {"epoch": 5, "train_loss": 0.11213, "train_acc": 0.96668, "test_acc_hard": 0.9619, "test_acc_soft": 0.8738, "epoch_sec": 1.9919}, {"epoch": 6, "train_loss": 0.09758, "train_acc": 0.9708, "test_acc_hard": 0.9679, "test_acc_soft": 0.8695, "epoch_sec": 2.0669}, {"epoch": 7, "train_loss": 0.08642, "train_acc": 0.97475, "test_acc_hard": 0.9677, "test_acc_soft": 0.8521, "epoch_sec": 1.9791}, {"epoch": 8, "train_loss": 0.07797, "train_acc": 0.97635, "test_acc_hard": 0.9679, "test_acc_soft": 0.8638, "epoch_sec": 1.9863}, {"epoch": 9, "train_loss": 0.07064, "train_acc": 0.97898, "test_acc_hard": 0.9713, "test_acc_soft": 0.8145, "epoch_sec": 1.9932}, {"epoch": 10, "train_loss": 0.064, "train_acc": 0.98133, "test_acc_hard": 0.9715, "test_acc_soft": 0.8399, "epoch_sec": 1.9848}, {"epoch": 11, "train_loss": 0.05855, "train_acc": 0.98303, "test_acc_hard": 0.9687, "test_acc_soft": 0.823, "epoch_sec": 1.9879}, {"epoch": 12, "train_loss": 0.05403, "train_acc": 0.9843, "test_acc_hard": 0.9717, "test_acc_soft": 0.86, "epoch_sec": 1.987}, {"epoch": 13, "train_loss": 0.05035, "train_acc": 0.9854, "test_acc_hard": 0.9741, "test_acc_soft": 0.8418, "epoch_sec": 1.9854}, {"epoch": 14, "train_loss": 0.04592, "train_acc": 0.98673, "test_acc_hard": 0.9747, "test_acc_soft": 0.8235, "epoch_sec": 1.9866}, {"epoch": 15, "train_loss": 0.04258, "train_acc": 0.988, "test_acc_hard": 0.974, "test_acc_soft": 0.8716, "epoch_sec": 1.9877}]}, {"name": "gray_ap_group_6bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 6, "encoding": "gray", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9748, "final_test_acc_soft": 0.9633, "best_test_acc_hard": 0.9749, "best_test_acc_soft": 0.9633, "total_train_sec": 41.468, "avg_epoch_sec": 2.7645, "jump_stats": {"max_int_jump": 1, "frac_jump_gt1": 0.0, "nonzero_transitions": 802069}, "integer_weight_stats": {"1.weight": {"min": -32, "max": 31, "unique_values": 64, "frac_changed_from_init": 0.6835, "num_params": 392000}, "1.bias": {"min": -2, "max": 7, "unique_values": 10, "frac_changed_from_init": 0.826, "num_params": 500}, "3.weight": {"min": -32, "max": 31, "unique_values": 64, "frac_changed_from_init": 0.9298, "num_params": 250000}, "3.bias": {"min": -3, "max": 8, "unique_values": 12, "frac_changed_from_init": 0.914, "num_params": 500}, "5.weight": {"min": -32, "max": 31, "unique_values": 60, "frac_changed_from_init": 0.9802, "num_params": 5000}, "5.bias": {"min": -3, "max": 4, "unique_values": 6, "frac_changed_from_init": 0.9, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.44039, "train_acc": 0.86895, "test_acc_hard": 0.928, "test_acc_soft": 0.9092, "epoch_sec": 2.8424}, {"epoch": 2, "train_loss": 0.21135, "train_acc": 0.93683, "test_acc_hard": 0.943, "test_acc_soft": 0.9363, "epoch_sec": 2.7714}, {"epoch": 3, "train_loss": 0.16035, "train_acc": 0.95242, "test_acc_hard": 0.9559, "test_acc_soft": 0.9449, "epoch_sec": 2.7518}, {"epoch": 4, "train_loss": 0.12947, "train_acc": 0.96217, "test_acc_hard": 0.9573, "test_acc_soft": 0.9424, "epoch_sec": 2.7667}, {"epoch": 5, "train_loss": 0.10993, "train_acc": 0.96715, "test_acc_hard": 0.9625, "test_acc_soft": 0.947, "epoch_sec": 2.7767}, {"epoch": 6, "train_loss": 0.09533, "train_acc": 0.972, "test_acc_hard": 0.967, "test_acc_soft": 0.9539, "epoch_sec": 2.7552}, {"epoch": 7, "train_loss": 0.08455, "train_acc": 0.97525, "test_acc_hard": 0.9686, "test_acc_soft": 0.9527, "epoch_sec": 2.7603}, {"epoch": 8, "train_loss": 0.07598, "train_acc": 0.97698, "test_acc_hard": 0.9682, "test_acc_soft": 0.9573, "epoch_sec": 2.7543}, {"epoch": 9, "train_loss": 0.06903, "train_acc": 0.97932, "test_acc_hard": 0.9703, "test_acc_soft": 0.9427, "epoch_sec": 2.7491}, {"epoch": 10, "train_loss": 0.06262, "train_acc": 0.98177, "test_acc_hard": 0.9716, "test_acc_soft": 0.9541, "epoch_sec": 2.7589}, {"epoch": 11, "train_loss": 0.05697, "train_acc": 0.98373, "test_acc_hard": 0.9702, "test_acc_soft": 0.9511, "epoch_sec": 2.7462}, {"epoch": 12, "train_loss": 0.05252, "train_acc": 0.98472, "test_acc_hard": 0.9731, "test_acc_soft": 0.9574, "epoch_sec": 2.7568}, {"epoch": 13, "train_loss": 0.0486, "train_acc": 0.98622, "test_acc_hard": 0.9735, "test_acc_soft": 0.9549, "epoch_sec": 2.7585}, {"epoch": 14, "train_loss": 0.04419, "train_acc": 0.9875, "test_acc_hard": 0.9749, "test_acc_soft": 0.9535, "epoch_sec": 2.7503}, {"epoch": 15, "train_loss": 0.04114, "train_acc": 0.98858, "test_acc_hard": 0.9748, "test_acc_soft": 0.9633, "epoch_sec": 2.769}]}, {"name": "binary_ap_group_6bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 6, "encoding": "binary", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.2706, "final_test_acc_soft": 0.1402, "best_test_acc_hard": 0.91, "best_test_acc_soft": 0.7981, "total_train_sec": 23.197, "avg_epoch_sec": 1.5465, "jump_stats": {"max_int_jump": 8, "frac_jump_gt1": 0.564, "nonzero_transitions": 398889}, "integer_weight_stats": {"1.weight": {"min": -32, "max": 31, "unique_values": 59, "frac_changed_from_init": 0.8254, "num_params": 392000}, "1.bias": {"min": 0, "max": 31, "unique_values": 5, "frac_changed_from_init": 0.966, "num_params": 500}, "3.weight": {"min": -32, "max": 31, "unique_values": 21, "frac_changed_from_init": 0.9977, "num_params": 250000}, "3.bias": {"min": -32, "max": 31, "unique_values": 6, "frac_changed_from_init": 0.898, "num_params": 500}, "5.weight": {"min": 17, "max": 31, "unique_values": 7, "frac_changed_from_init": 1.0, "num_params": 5000}, "5.bias": {"min": -25, "max": 31, "unique_values": 4, "frac_changed_from_init": 0.9, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.46632, "train_acc": 0.85808, "test_acc_hard": 0.91, "test_acc_soft": 0.7981, "epoch_sec": 1.5973}, {"epoch": 2, "train_loss": 1.26305, "train_acc": 0.81242, "test_acc_hard": 0.5762, "test_acc_soft": 0.2461, "epoch_sec": 1.5434}, {"epoch": 3, "train_loss": 44.04328, "train_acc": 0.22183, "test_acc_hard": 0.1135, "test_acc_soft": 0.1135, "epoch_sec": 1.5402}, {"epoch": 4, "train_loss": 20.19279, "train_acc": 0.10623, "test_acc_hard": 0.101, "test_acc_soft": 0.107, "epoch_sec": 1.5482}, {"epoch": 5, "train_loss": 9.47326, "train_acc": 0.1241, "test_acc_hard": 0.2145, "test_acc_soft": 0.1349, "epoch_sec": 1.5465}, {"epoch": 6, "train_loss": 7.80718, "train_acc": 0.16643, "test_acc_hard": 0.2095, "test_acc_soft": 0.2036, "epoch_sec": 1.542}, {"epoch": 7, "train_loss": 6.92036, "train_acc": 0.21493, "test_acc_hard": 0.1981, "test_acc_soft": 0.0982, "epoch_sec": 1.5414}, {"epoch": 8, "train_loss": 7.64162, "train_acc": 0.26813, "test_acc_hard": 0.3172, "test_acc_soft": 0.2053, "epoch_sec": 1.5443}, {"epoch": 9, "train_loss": 6.66289, "train_acc": 0.30298, "test_acc_hard": 0.2787, "test_acc_soft": 0.1713, "epoch_sec": 1.5411}, {"epoch": 10, "train_loss": 7.72341, "train_acc": 0.26322, "test_acc_hard": 0.3324, "test_acc_soft": 0.1834, "epoch_sec": 1.5433}, {"epoch": 11, "train_loss": 7.59252, "train_acc": 0.29202, "test_acc_hard": 0.23, "test_acc_soft": 0.1705, "epoch_sec": 1.5407}, {"epoch": 12, "train_loss": 7.47882, "train_acc": 0.26835, "test_acc_hard": 0.3081, "test_acc_soft": 0.1785, "epoch_sec": 1.5449}, {"epoch": 13, "train_loss": 13.12319, "train_acc": 0.25773, "test_acc_hard": 0.2825, "test_acc_soft": 0.1045, "epoch_sec": 1.542}, {"epoch": 14, "train_loss": 21.4583, "train_acc": 0.25732, "test_acc_hard": 0.2268, "test_acc_soft": 0.2184, "epoch_sec": 1.5426}, {"epoch": 15, "train_loss": 17.43407, "train_acc": 0.25942, "test_acc_hard": 0.2706, "test_acc_soft": 0.1402, "epoch_sec": 1.5395}]}, {"name": "binary_ap_group_8bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 8, "encoding": "binary", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.1501, "final_test_acc_soft": 0.106, "best_test_acc_hard": 0.9082, "best_test_acc_soft": 0.7731, "total_train_sec": 28.371, "avg_epoch_sec": 1.8914, "jump_stats": {"max_int_jump": 32, "frac_jump_gt1": 0.6293, "nonzero_transitions": 906443}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 187, "frac_changed_from_init": 0.8653, "num_params": 392000}, "1.bias": {"min": -5, "max": 127, "unique_values": 5, "frac_changed_from_init": 1.0, "num_params": 500}, "3.weight": {"min": -128, "max": 127, "unique_values": 52, "frac_changed_from_init": 0.9998, "num_params": 250000}, "3.bias": {"min": 96, "max": 127, "unique_values": 4, "frac_changed_from_init": 1.0, "num_params": 500}, "5.weight": {"min": -2, "max": 127, "unique_values": 11, "frac_changed_from_init": 1.0, "num_params": 5000}, "5.bias": {"min": 96, "max": 127, "unique_values": 4, "frac_changed_from_init": 1.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.48843, "train_acc": 0.85397, "test_acc_hard": 0.9082, "test_acc_soft": 0.7731, "epoch_sec": 1.946}, {"epoch": 2, "train_loss": 0.39817, "train_acc": 0.8952, "test_acc_hard": 0.8487, "test_acc_soft": 0.7156, "epoch_sec": 1.8782}, {"epoch": 3, "train_loss": 1.66527, "train_acc": 0.77822, "test_acc_hard": 0.7468, "test_acc_soft": 0.2821, "epoch_sec": 1.8767}, {"epoch": 4, "train_loss": 38.5194, "train_acc": 0.5327, "test_acc_hard": 0.1028, "test_acc_soft": 0.0982, "epoch_sec": 1.93}, {"epoch": 5, "train_loss": 55.60686, "train_acc": 0.10415, "test_acc_hard": 0.1135, "test_acc_soft": 0.098, "epoch_sec": 1.8774}, {"epoch": 6, "train_loss": 53.72902, "train_acc": 0.10647, "test_acc_hard": 0.1032, "test_acc_soft": 0.1009, "epoch_sec": 1.884}, {"epoch": 7, "train_loss": 35.56418, "train_acc": 0.10607, "test_acc_hard": 0.1135, "test_acc_soft": 0.0974, "epoch_sec": 1.8988}, {"epoch": 8, "train_loss": 22.80402, "train_acc": 0.10637, "test_acc_hard": 0.1032, "test_acc_soft": 0.1009, "epoch_sec": 1.878}, {"epoch": 9, "train_loss": 21.69998, "train_acc": 0.10717, "test_acc_hard": 0.1185, "test_acc_soft": 0.1028, "epoch_sec": 1.8915}, {"epoch": 10, "train_loss": 20.78907, "train_acc": 0.11625, "test_acc_hard": 0.1451, "test_acc_soft": 0.1772, "epoch_sec": 1.8914}, {"epoch": 11, "train_loss": 20.64905, "train_acc": 0.12952, "test_acc_hard": 0.1486, "test_acc_soft": 0.0958, "epoch_sec": 1.8788}, {"epoch": 12, "train_loss": 20.75843, "train_acc": 0.1446, "test_acc_hard": 0.1563, "test_acc_soft": 0.1712, "epoch_sec": 1.8892}, {"epoch": 13, "train_loss": 18.18265, "train_acc": 0.15707, "test_acc_hard": 0.152, "test_acc_soft": 0.0958, "epoch_sec": 1.8748}, {"epoch": 14, "train_loss": 23.35824, "train_acc": 0.16202, "test_acc_hard": 0.1691, "test_acc_soft": 0.0958, "epoch_sec": 1.8841}, {"epoch": 15, "train_loss": 21.0273, "train_acc": 0.16322, "test_acc_hard": 0.1501, "test_acc_soft": 0.106, "epoch_sec": 1.8918}]}, {"name": "gray_no_parity_ap_group_8bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 8, "encoding": "gray_no_parity", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9689, "final_test_acc_soft": 0.9278, "best_test_acc_hard": 0.9697, "best_test_acc_soft": 0.9278, "total_train_sec": 38.671, "avg_epoch_sec": 2.5781, "jump_stats": {"max_int_jump": 127, "frac_jump_gt1": 0.4655, "nonzero_transitions": 970236}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 238, "frac_changed_from_init": 0.7665, "num_params": 392000}, "1.bias": {"min": -11, "max": 47, "unique_values": 28, "frac_changed_from_init": 0.994, "num_params": 500}, "3.weight": {"min": -128, "max": 127, "unique_values": 237, "frac_changed_from_init": 0.9851, "num_params": 250000}, "3.bias": {"min": -22, "max": 42, "unique_values": 13, "frac_changed_from_init": 0.996, "num_params": 500}, "5.weight": {"min": -128, "max": 127, "unique_values": 126, "frac_changed_from_init": 0.9972, "num_params": 5000}, "5.bias": {"min": -1, "max": 21, "unique_values": 4, "frac_changed_from_init": 1.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.61375, "train_acc": 0.79988, "test_acc_hard": 0.9211, "test_acc_soft": 0.9034, "epoch_sec": 2.6623}, {"epoch": 2, "train_loss": 0.23315, "train_acc": 0.93028, "test_acc_hard": 0.941, "test_acc_soft": 0.9188, "epoch_sec": 2.566}, {"epoch": 3, "train_loss": 0.18295, "train_acc": 0.94563, "test_acc_hard": 0.9501, "test_acc_soft": 0.9261, "epoch_sec": 2.5749}, {"epoch": 4, "train_loss": 0.15444, "train_acc": 0.95432, "test_acc_hard": 0.9536, "test_acc_soft": 0.9037, "epoch_sec": 2.5898}, {"epoch": 5, "train_loss": 0.13525, "train_acc": 0.96, "test_acc_hard": 0.9561, "test_acc_soft": 0.8848, "epoch_sec": 2.5665}, {"epoch": 6, "train_loss": 0.12226, "train_acc": 0.96355, "test_acc_hard": 0.9602, "test_acc_soft": 0.8928, "epoch_sec": 2.568}, {"epoch": 7, "train_loss": 0.11085, "train_acc": 0.96732, "test_acc_hard": 0.9614, "test_acc_soft": 0.8961, "epoch_sec": 2.5677}, {"epoch": 8, "train_loss": 0.10225, "train_acc": 0.96987, "test_acc_hard": 0.9612, "test_acc_soft": 0.886, "epoch_sec": 2.5653}, {"epoch": 9, "train_loss": 0.09538, "train_acc": 0.97128, "test_acc_hard": 0.9669, "test_acc_soft": 0.885, "epoch_sec": 2.5648}, {"epoch": 10, "train_loss": 0.08891, "train_acc": 0.97407, "test_acc_hard": 0.9674, "test_acc_soft": 0.9045, "epoch_sec": 2.5726}, {"epoch": 11, "train_loss": 0.08378, "train_acc": 0.97612, "test_acc_hard": 0.9649, "test_acc_soft": 0.8927, "epoch_sec": 2.5706}, {"epoch": 12, "train_loss": 0.07967, "train_acc": 0.9766, "test_acc_hard": 0.9677, "test_acc_soft": 0.9065, "epoch_sec": 2.5677}, {"epoch": 13, "train_loss": 0.07609, "train_acc": 0.97802, "test_acc_hard": 0.9662, "test_acc_soft": 0.9051, "epoch_sec": 2.5665}, {"epoch": 14, "train_loss": 0.07297, "train_acc": 0.97863, "test_acc_hard": 0.9697, "test_acc_soft": 0.9089, "epoch_sec": 2.572}, {"epoch": 15, "train_loss": 0.06996, "train_acc": 0.97987, "test_acc_hard": 0.9689, "test_acc_soft": 0.9278, "epoch_sec": 2.5965}]}, {"name": "gray_ap_linear_1layer_8bit_hard", "type": "gray_ap", "config": {"hidden_dims": [], "lr": 0.1, "n_bits": 8, "encoding": "gray", "decode_mode": "hard", "routing": "group", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.8896, "final_test_acc_soft": 0.8894, "best_test_acc_hard": 0.8911, "best_test_acc_soft": 0.8897, "total_train_sec": 4.679, "avg_epoch_sec": 0.312, "jump_stats": {"max_int_jump": 4, "frac_jump_gt1": 0.1279, "nonzero_transitions": 50599}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 255, "frac_changed_from_init": 0.8592, "num_params": 7840}, "1.bias": {"min": -128, "max": 127, "unique_values": 8, "frac_changed_from_init": 1.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.84309, "train_acc": 0.82023, "test_acc_hard": 0.8767, "test_acc_soft": 0.8752, "epoch_sec": 0.3334}, {"epoch": 2, "train_loss": 0.55846, "train_acc": 0.8699, "test_acc_hard": 0.885, "test_acc_soft": 0.8728, "epoch_sec": 0.3114}, {"epoch": 3, "train_loss": 0.5346, "train_acc": 0.87492, "test_acc_hard": 0.8893, "test_acc_soft": 0.8832, "epoch_sec": 0.3136}, {"epoch": 4, "train_loss": 0.52443, "train_acc": 0.87855, "test_acc_hard": 0.8879, "test_acc_soft": 0.8788, "epoch_sec": 0.3113}, {"epoch": 5, "train_loss": 0.51936, "train_acc": 0.8802, "test_acc_hard": 0.8887, "test_acc_soft": 0.8846, "epoch_sec": 0.3087}, {"epoch": 6, "train_loss": 0.51635, "train_acc": 0.88077, "test_acc_hard": 0.8891, "test_acc_soft": 0.8776, "epoch_sec": 0.3075}, {"epoch": 7, "train_loss": 0.51409, "train_acc": 0.8809, "test_acc_hard": 0.889, "test_acc_soft": 0.8877, "epoch_sec": 0.3111}, {"epoch": 8, "train_loss": 0.51259, "train_acc": 0.88167, "test_acc_hard": 0.8895, "test_acc_soft": 0.8804, "epoch_sec": 0.3084}, {"epoch": 9, "train_loss": 0.51151, "train_acc": 0.88107, "test_acc_hard": 0.8891, "test_acc_soft": 0.8703, "epoch_sec": 0.3117}, {"epoch": 10, "train_loss": 0.51069, "train_acc": 0.88155, "test_acc_hard": 0.8894, "test_acc_soft": 0.8897, "epoch_sec": 0.3114}, {"epoch": 11, "train_loss": 0.51009, "train_acc": 0.88142, "test_acc_hard": 0.8896, "test_acc_soft": 0.8841, "epoch_sec": 0.3099}, {"epoch": 12, "train_loss": 0.50943, "train_acc": 0.8823, "test_acc_hard": 0.8901, "test_acc_soft": 0.8888, "epoch_sec": 0.3086}, {"epoch": 13, "train_loss": 0.5089, "train_acc": 0.88162, "test_acc_hard": 0.8911, "test_acc_soft": 0.8837, "epoch_sec": 0.3115}, {"epoch": 14, "train_loss": 0.50845, "train_acc": 0.88203, "test_acc_hard": 0.891, "test_acc_soft": 0.8821, "epoch_sec": 0.3105}, {"epoch": 15, "train_loss": 0.50807, "train_acc": 0.88183, "test_acc_hard": 0.8896, "test_acc_soft": 0.8894, "epoch_sec": 0.3101}]}, {"name": "gray_ap_sparse_ap_k2_8bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 8, "encoding": "gray", "decode_mode": "hard", "routing": "sparse_ap", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9757, "final_test_acc_soft": 0.9723, "best_test_acc_hard": 0.9764, "best_test_acc_soft": 0.9735, "total_train_sec": 55.754, "avg_epoch_sec": 3.7169, "jump_stats": {"max_int_jump": 6, "frac_jump_gt1": 0.1021, "nonzero_transitions": 1970436}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.7782, "num_params": 392000}, "1.bias": {"min": -9, "max": 19, "unique_values": 28, "frac_changed_from_init": 0.94, "num_params": 500}, "3.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.9837, "num_params": 250000}, "3.bias": {"min": -12, "max": 19, "unique_values": 29, "frac_changed_from_init": 0.94, "num_params": 500}, "5.weight": {"min": -128, "max": 127, "unique_values": 254, "frac_changed_from_init": 0.992, "num_params": 5000}, "5.bias": {"min": -12, "max": 11, "unique_values": 8, "frac_changed_from_init": 0.9, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.4745, "train_acc": 0.85668, "test_acc_hard": 0.9289, "test_acc_soft": 0.9237, "epoch_sec": 3.7058}, {"epoch": 2, "train_loss": 0.21035, "train_acc": 0.93707, "test_acc_hard": 0.9469, "test_acc_soft": 0.9438, "epoch_sec": 3.5865}, {"epoch": 3, "train_loss": 0.1607, "train_acc": 0.95235, "test_acc_hard": 0.9563, "test_acc_soft": 0.9521, "epoch_sec": 3.6817}, {"epoch": 4, "train_loss": 0.13016, "train_acc": 0.96122, "test_acc_hard": 0.9604, "test_acc_soft": 0.9546, "epoch_sec": 5.2995}, {"epoch": 5, "train_loss": 0.11006, "train_acc": 0.9673, "test_acc_hard": 0.9639, "test_acc_soft": 0.9578, "epoch_sec": 3.581}, {"epoch": 6, "train_loss": 0.09512, "train_acc": 0.97183, "test_acc_hard": 0.9679, "test_acc_soft": 0.965, "epoch_sec": 3.5777}, {"epoch": 7, "train_loss": 0.08326, "train_acc": 0.97507, "test_acc_hard": 0.9711, "test_acc_soft": 0.9658, "epoch_sec": 3.6088}, {"epoch": 8, "train_loss": 0.07419, "train_acc": 0.97773, "test_acc_hard": 0.9704, "test_acc_soft": 0.9659, "epoch_sec": 3.5801}, {"epoch": 9, "train_loss": 0.06635, "train_acc": 0.98032, "test_acc_hard": 0.9725, "test_acc_soft": 0.9685, "epoch_sec": 3.582}, {"epoch": 10, "train_loss": 0.05958, "train_acc": 0.98285, "test_acc_hard": 0.9747, "test_acc_soft": 0.9694, "epoch_sec": 3.5822}, {"epoch": 11, "train_loss": 0.05416, "train_acc": 0.98403, "test_acc_hard": 0.9713, "test_acc_soft": 0.9657, "epoch_sec": 3.585}, {"epoch": 12, "train_loss": 0.04954, "train_acc": 0.9855, "test_acc_hard": 0.9734, "test_acc_soft": 0.9697, "epoch_sec": 3.5883}, {"epoch": 13, "train_loss": 0.0454, "train_acc": 0.98698, "test_acc_hard": 0.9759, "test_acc_soft": 0.9735, "epoch_sec": 3.5865}, {"epoch": 14, "train_loss": 0.04124, "train_acc": 0.98837, "test_acc_hard": 0.9764, "test_acc_soft": 0.9722, "epoch_sec": 3.6012}, {"epoch": 15, "train_loss": 0.03828, "train_acc": 0.98938, "test_acc_hard": 0.9757, "test_acc_soft": 0.9723, "epoch_sec": 3.6077}]}, {"name": "gray_ap_dfa_8bit_hard", "type": "gray_ap", "config": {"hidden_dims": [500, 500], "lr": 0.1, "n_bits": 8, "encoding": "gray", "decode_mode": "hard", "routing": "dfa", "gate": "leaky_relu", "max_w_step_frac": 0.01, "sparse_k": 2, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9736, "final_test_acc_soft": 0.9237, "best_test_acc_hard": 0.976, "best_test_acc_soft": 0.9661, "total_train_sec": 53.957, "avg_epoch_sec": 3.5971, "jump_stats": {"max_int_jump": 6, "frac_jump_gt1": 0.11, "nonzero_transitions": 2192891}, "integer_weight_stats": {"1.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.8064, "num_params": 392000}, "1.bias": {"min": -21, "max": 29, "unique_values": 44, "frac_changed_from_init": 0.938, "num_params": 500}, "3.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.9853, "num_params": 250000}, "3.bias": {"min": -21, "max": 27, "unique_values": 43, "frac_changed_from_init": 0.928, "num_params": 500}, "5.weight": {"min": -128, "max": 127, "unique_values": 256, "frac_changed_from_init": 0.9902, "num_params": 5000}, "5.bias": {"min": -11, "max": 13, "unique_values": 10, "frac_changed_from_init": 1.0, "num_params": 10}}, "history": [{"epoch": 1, "train_loss": 0.50547, "train_acc": 0.84645, "test_acc_hard": 0.9155, "test_acc_soft": 0.9068, "epoch_sec": 3.6878}, {"epoch": 2, "train_loss": 0.23293, "train_acc": 0.93138, "test_acc_hard": 0.9392, "test_acc_soft": 0.9356, "epoch_sec": 3.5825}, {"epoch": 3, "train_loss": 0.17112, "train_acc": 0.94873, "test_acc_hard": 0.9576, "test_acc_soft": 0.9516, "epoch_sec": 3.5883}, {"epoch": 4, "train_loss": 0.13459, "train_acc": 0.96, "test_acc_hard": 0.9555, "test_acc_soft": 0.9511, "epoch_sec": 3.5888}, {"epoch": 5, "train_loss": 0.11149, "train_acc": 0.96703, "test_acc_hard": 0.9631, "test_acc_soft": 0.9511, "epoch_sec": 3.5985}, {"epoch": 6, "train_loss": 0.09432, "train_acc": 0.97082, "test_acc_hard": 0.9674, "test_acc_soft": 0.9563, "epoch_sec": 3.6664}, {"epoch": 7, "train_loss": 0.0829, "train_acc": 0.97505, "test_acc_hard": 0.9725, "test_acc_soft": 0.9661, "epoch_sec": 3.5816}, {"epoch": 8, "train_loss": 0.07504, "train_acc": 0.9775, "test_acc_hard": 0.9718, "test_acc_soft": 0.9545, "epoch_sec": 3.5779}, {"epoch": 9, "train_loss": 0.06751, "train_acc": 0.97963, "test_acc_hard": 0.9715, "test_acc_soft": 0.9655, "epoch_sec": 3.6025}, {"epoch": 10, "train_loss": 0.06017, "train_acc": 0.9818, "test_acc_hard": 0.9716, "test_acc_soft": 0.9587, "epoch_sec": 3.579}, {"epoch": 11, "train_loss": 0.05543, "train_acc": 0.98297, "test_acc_hard": 0.9729, "test_acc_soft": 0.9508, "epoch_sec": 3.578}, {"epoch": 12, "train_loss": 0.0498, "train_acc": 0.9846, "test_acc_hard": 0.9724, "test_acc_soft": 0.9212, "epoch_sec": 3.575}, {"epoch": 13, "train_loss": 0.04658, "train_acc": 0.98585, "test_acc_hard": 0.975, "test_acc_soft": 0.9438, "epoch_sec": 3.5812}, {"epoch": 14, "train_loss": 0.04255, "train_acc": 0.9869, "test_acc_hard": 0.976, "test_acc_soft": 0.9545, "epoch_sec": 3.5768}, {"epoch": 15, "train_loss": 0.04068, "train_acc": 0.98795, "test_acc_hard": 0.9736, "test_acc_soft": 0.9237, "epoch_sec": 3.5925}]}, {"name": "bp_adam_float32", "type": "bp_adam", "config": {"hidden_dims": [500, 500], "lr": 0.001, "seed": 42, "epochs": 15}, "final_test_acc_hard": 0.9782, "final_test_acc_soft": 0.9782, "best_test_acc_hard": 0.9825, "best_test_acc_soft": 0.9825, "total_train_sec": 8.056, "avg_epoch_sec": 0.537, "history": [{"epoch": 1, "train_loss": 0.2695, "train_acc": 0.9214, "test_acc_hard": 0.9653, "test_acc_soft": 0.9653, "epoch_sec": 0.5469}, {"epoch": 2, "train_loss": 0.09644, "train_acc": 0.97008, "test_acc_hard": 0.9708, "test_acc_soft": 0.9708, "epoch_sec": 0.5268}, {"epoch": 3, "train_loss": 0.06228, "train_acc": 0.98007, "test_acc_hard": 0.9747, "test_acc_soft": 0.9747, "epoch_sec": 0.5337}, {"epoch": 4, "train_loss": 0.04454, "train_acc": 0.98598, "test_acc_hard": 0.9799, "test_acc_soft": 0.9799, "epoch_sec": 0.5304}, {"epoch": 5, "train_loss": 0.03349, "train_acc": 0.98932, "test_acc_hard": 0.9771, "test_acc_soft": 0.9771, "epoch_sec": 0.5386}, {"epoch": 6, "train_loss": 0.02777, "train_acc": 0.99107, "test_acc_hard": 0.9817, "test_acc_soft": 0.9817, "epoch_sec": 0.5327}, {"epoch": 7, "train_loss": 0.02238, "train_acc": 0.99295, "test_acc_hard": 0.9778, "test_acc_soft": 0.9778, "epoch_sec": 0.5338}, {"epoch": 8, "train_loss": 0.01977, "train_acc": 0.99345, "test_acc_hard": 0.977, "test_acc_soft": 0.977, "epoch_sec": 0.5304}, {"epoch": 9, "train_loss": 0.01782, "train_acc": 0.9942, "test_acc_hard": 0.9797, "test_acc_soft": 0.9797, "epoch_sec": 0.5285}, {"epoch": 10, "train_loss": 0.01535, "train_acc": 0.99513, "test_acc_hard": 0.9772, "test_acc_soft": 0.9772, "epoch_sec": 0.5361}, {"epoch": 11, "train_loss": 0.01205, "train_acc": 0.99595, "test_acc_hard": 0.979, "test_acc_soft": 0.979, "epoch_sec": 0.5304}, {"epoch": 12, "train_loss": 0.01356, "train_acc": 0.99543, "test_acc_hard": 0.9716, "test_acc_soft": 0.9716, "epoch_sec": 0.5783}, {"epoch": 13, "train_loss": 0.01228, "train_acc": 0.99615, "test_acc_hard": 0.9825, "test_acc_soft": 0.9825, "epoch_sec": 0.5346}, {"epoch": 14, "train_loss": 0.00936, "train_acc": 0.99655, "test_acc_hard": 0.9775, "test_acc_soft": 0.9775, "epoch_sec": 0.5281}, {"epoch": 15, "train_loss": 0.01126, "train_acc": 0.99595, "test_acc_hard": 0.9782, "test_acc_soft": 0.9782, "epoch_sec": 0.5463}]}]};
+const byName = Object.fromEntries(DATA.experiments.map(e => [e.name, e]));
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+(function renderCurves() {
+  const svg = document.getElementById("curve-svg");
+  const legend = document.getElementById("curve-legend");
+  const series = [
+    { key: "bp_adam_float32", label: "BP + Adam (float32)", color: "var(--chart-3)", dash: "5,4" },
+    { key: "gray_ap_sparse_ap_k2_8bit_hard", label: "Gray-AP (8-bit, sparse_ap)", color: "var(--chart-4)", dash: "3,3" },
+    { key: "gray_ap_group_8bit_hard", label: "Gray-AP (8-bit, group)", color: "var(--chart-1)", dash: "" },
+    { key: "gray_ap_dfa_8bit_hard", label: "Gray-AP (8-bit, DFA)", color: "var(--chart-2)", dash: "" },
+    { key: "gray_no_parity_ap_group_8bit_hard", label: "Gray-AP (parityなし)", color: "var(--warning)", dash: "" },
+    { key: "binary_ap_group_6bit_hard", label: "Binary-AP (6-bit, 通常2進)", color: "var(--chart-6)", dash: "4,3" },
+    { key: "binary_ap_group_8bit_hard", label: "Binary-AP (8-bit, 通常2進)", color: "var(--destructive)", dash: "" },
+  ].filter(s => byName[s.key]);
+
+  const W = 680, H = 270;
+  const pad = { l: 46, r: 16, t: 14, b: 30 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  const allVals = series.flatMap(s => byName[s.key].history.map(h => h.test_acc_hard * 100));
+  const minY = Math.max(0, Math.floor(Math.min(...allVals) / 10) * 10);
+  const maxY = 100;
+  const epochs = byName[series[0].key].history.length;
+
+  const xPos = ep => pad.l + ((ep - 1) / Math.max(epochs - 1, 1)) * pw;
+  const yPos = v => pad.t + ((maxY - v) / Math.max(maxY - minY, 1)) * ph;
+
+  const stepY = (maxY - minY) <= 40 ? 10 : 20;
+  for (let v = minY; v <= maxY; v += stepY) {
+    const y = yPos(v);
+    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: "var(--border)", "stroke-width": 1 }));
+    const lbl = svgEl("text", { x: pad.l - 7, y: y + 4, "text-anchor": "end", fill: "var(--foreground)", opacity: 0.7, "font-size": 11 });
+    lbl.textContent = v + "%";
+    svg.appendChild(lbl);
+  }
+  for (let ep = 1; ep <= epochs; ep += (epochs > 10 ? 2 : 1)) {
+    const x = xPos(ep);
+    const lbl = svgEl("text", { x: x, y: H - 8, "text-anchor": "middle", fill: "var(--foreground)", opacity: 0.7, "font-size": 11 });
+    lbl.textContent = "E" + ep;
+    svg.appendChild(lbl);
+  }
+
+  for (const s of series) {
+    const hist = byName[s.key].history;
+    const d = hist.map((h, i) => `${i === 0 ? "M" : "L"}${xPos(h.epoch).toFixed(1)},${yPos(h.test_acc_hard * 100).toFixed(1)}`).join(" ");
+    const pathAttrs = { d, fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round" };
+    if (s.dash) pathAttrs["stroke-dasharray"] = s.dash;
+    svg.appendChild(svgEl("path", pathAttrs));
+
+    const last = hist[hist.length - 1];
+    svg.appendChild(svgEl("circle", { cx: xPos(last.epoch), cy: yPos(last.test_acc_hard * 100), r: 3.4, fill: s.color }));
+
+    const item = document.createElement("div");
+    item.className = "legend-item";
+    item.innerHTML = `<span class="swatch" style="background:${s.color};"></span><span>${s.label} (${(last.test_acc_hard * 100).toFixed(2)}%)</span>`;
+    legend.appendChild(item);
+  }
+})();
+
+(function renderBars() {
+  const svg = document.getElementById("bar-svg");
+  const legend = document.getElementById("bar-legend");
+  const items = [
+    { key: "gray_ap_group_2bit_hard", label: "Gray 2-bit" },
+    { key: "gray_ap_group_4bit_hard", label: "Gray 4-bit" },
+    { key: "gray_ap_group_6bit_hard", label: "Gray 6-bit" },
+    { key: "gray_ap_group_8bit_hard", label: "Gray 8-bit" },
+    { key: "gray_ap_group_8bit_soft", label: "Gray 8b Soft" },
+    { key: "gray_ap_linear_1layer_8bit_hard", label: "1層線形 8b" },
+  ].filter(it => byName[it.key]);
+
+  const W = 680, H = 240;
+  const pad = { l: 46, r: 16, t: 18, b: 36 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  const vals = items.flatMap(it => [byName[it.key].final_test_acc_hard * 100, byName[it.key].final_test_acc_soft * 100]);
+  const minY = Math.max(0, Math.floor(Math.min(...vals) / 10) * 10 - 10);
+  const maxY = 100;
+  const yPos = v => pad.t + ((maxY - v) / Math.max(maxY - minY, 1)) * ph;
+
+  const stepY = (maxY - minY) <= 50 ? 10 : 20;
+  for (let v = Math.ceil(minY / stepY) * stepY; v <= 100; v += stepY) {
+    const y = yPos(v);
+    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: "var(--border)", "stroke-width": 1 }));
+    const lbl = svgEl("text", { x: pad.l - 7, y: y + 4, "text-anchor": "end", fill: "var(--foreground)", opacity: 0.7, "font-size": 11 });
+    lbl.textContent = v + "%";
+    svg.appendChild(lbl);
+  }
+
+  const slotW = pw / items.length;
+  const barW = Math.min(26, slotW * 0.3);
+  items.forEach((it, idx) => {
+    const exp = byName[it.key];
+    const cx = pad.l + slotW * (idx + 0.5);
+    const hardV = exp.final_test_acc_hard * 100;
+    const softV = exp.final_test_acc_soft * 100;
+
+    const yH = yPos(hardV);
+    svg.appendChild(svgEl("rect", { x: cx - barW - 2, y: yH, width: barW, height: pad.t + ph - yH, rx: 3, fill: "var(--chart-1)" }));
+    const tH = svgEl("text", { x: cx - barW / 2 - 2, y: yH - 4, "text-anchor": "middle", fill: "var(--foreground)", "font-size": 10, "font-weight": 600 });
+    tH.textContent = hardV.toFixed(1);
+    svg.appendChild(tH);
+
+    const yS = yPos(softV);
+    svg.appendChild(svgEl("rect", { x: cx + 2, y: yS, width: barW, height: pad.t + ph - yS, rx: 3, fill: "var(--chart-5)" }));
+    const tS = svgEl("text", { x: cx + barW / 2 + 2, y: yS - 4, "text-anchor": "middle", fill: "var(--foreground)", opacity: 0.85, "font-size": 10 });
+    tS.textContent = softV.toFixed(1);
+    svg.appendChild(tS);
+
+    const xLbl = svgEl("text", { x: cx, y: H - 10, "text-anchor": "middle", fill: "var(--foreground)", opacity: 0.8, "font-size": 10.5 });
+    xLbl.textContent = it.label;
+    svg.appendChild(xLbl);
+  });
+
+  [
+    ["Hard 量子化評価", "var(--chart-1)"],
+    ["Soft 確率期待値評価", "var(--chart-5)"],
+  ].forEach(([text, color]) => {
+    const item = document.createElement("div");
+    item.className = "legend-item";
+    item.innerHTML = `<span class="swatch" style="background:${color};"></span><span>${text}</span>`;
+    legend.appendChild(item);
+  });
+})();
+
+(function renderTable() {
+  const tbody = document.getElementById("summary-tbody");
+  const metaMap = {
+    gray_ap_group_8bit_hard: ["Gray-AP (8-bit, group, hard)", "Gray / group"],
+    gray_ap_group_8bit_soft: ["Gray-AP (8-bit, group, soft)", "Gray / group"],
+    gray_ap_group_6bit_hard: ["Gray-AP (6-bit, group, hard)", "Gray / group"],
+    gray_ap_group_4bit_hard: ["Gray-AP (4-bit, group, hard)", "Gray / group"],
+    gray_ap_group_2bit_hard: ["Gray-AP (2-bit, group, hard)", "Gray / group"],
+    binary_ap_group_6bit_hard: ["Binary-AP (6-bit, group, hard)", "通常2進 / group"],
+    binary_ap_group_8bit_hard: ["Binary-AP (8-bit, group, hard)", "通常2進 / group"],
+    gray_no_parity_ap_group_8bit_hard: ["Gray-AP (8-bit, parityなし)", "Gray(符号無) / group"],
+    gray_ap_linear_1layer_8bit_hard: ["Gray-AP (1層線形 784→10)", "Gray / 1層"],
+    gray_ap_sparse_ap_k2_8bit_hard: ["Gray-AP (8-bit, sparse_ap k=2)", "Gray / sparse_ap"],
+    gray_ap_dfa_8bit_hard: ["Gray-AP (8-bit, DFA)", "Gray / DFA"],
+    bp_adam_float32: ["BP + Adam (float32)", "Backprop"],
+  };
+  for (const exp of DATA.experiments) {
+    const [title, tag] = metaMap[exp.name] || [exp.name, exp.type];
+    const js = exp.jump_stats
+      ? `${exp.jump_stats.max_int_jump} (${(exp.jump_stats.frac_jump_gt1 * 100).toFixed(1)}%)`
+      : "—";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${title}</td>
+      <td><span class="pill">${tag}</span></td>
+      <td class="num">${(exp.final_test_acc_hard * 100).toFixed(2)}%</td>
+      <td class="num">${(exp.final_test_acc_soft * 100).toFixed(2)}%</td>
+      <td class="num">${(exp.best_test_acc_hard * 100).toFixed(2)}%</td>
+      <td class="num">${js}</td>
+      <td class="num">${exp.avg_epoch_sec.toFixed(2)}s</td>
+    `;
+    tbody.appendChild(tr);
+  }
+})();
+</script>
+</body>
+</html>

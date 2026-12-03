@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>3x3 Factorial Ablation: Credit Assignment x Update Rule</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 2rem auto; max-width: 1100px; color: #1f2937; background: #f9fafb; }
+  h1, h2 { color: #111827; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; }
+  th, td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: center; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; }
+  .sub { color: #6b7280; font-size: 0.82rem; }
+  .meta, .marg { font-size: 0.9rem; color: #374151; }
+  code { background: #f3f4f6; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85rem; }
+  pre { background: #f3f4f6; padding: 0.75rem; border-radius: 6px; font-size: 0.82rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>3x3 Factorial Ablation: Credit Assignment (BP / DFA / NDFA) &times; Update Rule (SGD / SGD+SR / NS+SR)</h1>
+<p>Device: <code>mps</code> | Kernel Backend: <code>metal</code> | Total Elapsed: <code>2818.35s</code></p>
+
+            <div class="card">
+              <h2>CIFAR-100 Frozen Conv Stem + ResMLP (depth=3, rank=64) [FP16]</h2>
+              <p class="meta">Task: <code>resmlp</code> | Precision: <code>fp16</code> | NDFA Rank: <code>64</code> | Epochs: <code>12</code></p>
+              <table>
+                <thead><tr><th>Credit \ Update</th><th>SGD (RTN)</th><th>SGD + SR</th><th>NS + SR</th></tr></thead>
+                <tbody><tr><td><b>BP</b></td><td><b>34.49%</b> <span class='sub'>(fin 34.49%, lr=0.1)</span></td><td><b>34.82%</b> <span class='sub'>(fin 34.82%, lr=0.1)</span></td><td><b>33.47%</b> <span class='sub'>(fin 32.96%, lr=0.12)</span></td></tr><tr><td><b>DFA</b></td><td><b>26.81%</b> <span class='sub'>(fin 26.81%, lr=0.3)</span></td><td><b>26.95%</b> <span class='sub'>(fin 26.95%, lr=0.3)</span></td><td><b>34.64%</b> <span class='sub'>(fin 34.33%, lr=0.12)</span></td></tr><tr><td><b>NDFA</b></td><td><b>32.68%</b> <span class='sub'>(fin 32.68%, lr=0.1)</span></td><td><b>32.21%</b> <span class='sub'>(fin 32.21%, lr=0.1)</span></td><td><b>32.88%</b> <span class='sub'>(fin 31.18%, lr=0.12)</span></td></tr></tbody>
+              </table>
+              <p class="marg">
+                <b>Mean Marginal Effects:</b>
+                SR = <code>+0.00%</code> |
+                NS = <code>+2.34%</code> |
+                NDFA - DFA = <code>+3.12%</code> |
+                BP - NDFA = <code>+1.67%</code>
+              </p>
+              <pre>{
+  "sr_effect_by_credit": {
+    "bp": 0.33,
+    "dfa": 0.14,
+    "ndfa": -0.47
+  },
+  "ns_effect_by_credit": {
+    "bp": -1.35,
+    "dfa": 7.69,
+    "ndfa": 0.67
+  },
+  "ndfa_minus_dfa_by_update": {
+    "sgd": 5.87,
+    "sgd_sr": 5.26,
+    "ns_sr": -1.76
+  },
+  "bp_minus_ndfa_by_update": {
+    "sgd": 1.81,
+    "sgd_sr": 2.61,
+    "ns_sr": 0.59
+  },
+  "mean_sr_effect": 0.0,
+  "mean_ns_effect": 2.34,
+  "mean_ndfa_minus_dfa": 3.12,
+  "mean_bp_minus_ndfa": 1.67
+}</pre>
+            </div>
+            
+            <div class="card">
+              <h2>CIFAR-100 Frozen Conv Stem + ResMLP (depth=3, rank=64) [FP8]</h2>
+              <p class="meta">Task: <code>resmlp</code> | Precision: <code>fp8</code> | NDFA Rank: <code>64</code> | Epochs: <code>12</code></p>
+              <table>
+                <thead><tr><th>Credit \ Update</th><th>SGD (RTN)</th><th>SGD + SR</th><th>NS + SR</th></tr></thead>
+                <tbody><tr><td><b>BP</b></td><td><b>33.77%</b> <span class='sub'>(fin 33.77%, lr=0.3)</span></td><td><b>34.12%</b> <span class='sub'>(fin 34.12%, lr=0.1)</span></td><td><b>32.90%</b> <span class='sub'>(fin 32.52%, lr=0.24)</span></td></tr><tr><td><b>DFA</b></td><td><b>23.71%</b> <span class='sub'>(fin 23.71%, lr=0.3)</span></td><td><b>25.76%</b> <span class='sub'>(fin 25.76%, lr=0.3)</span></td><td><b>34.40%</b> <span class='sub'>(fin 34.32%, lr=0.12)</span></td></tr><tr><td><b>NDFA</b></td><td><b>28.08%</b> <span class='sub'>(fin 27.95%, lr=0.3)</span></td><td><b>29.47%</b> <span class='sub'>(fin 27.90%, lr=0.3)</span></td><td><b>31.87%</b> <span class='sub'>(fin 31.35%, lr=0.12)</span></td></tr></tbody>
+              </table>
+              <p class="marg">
+                <b>Mean Marginal Effects:</b>
+                SR = <code>+1.26%</code> |
+                NS = <code>+3.27%</code> |
+                NDFA - DFA = <code>+1.85%</code> |
+                BP - NDFA = <code>+3.79%</code>
+              </p>
+              <pre>{
+  "sr_effect_by_credit": {
+    "bp": 0.35,
+    "dfa": 2.05,
+    "ndfa": 1.39
+  },
+  "ns_effect_by_credit": {
+    "bp": -1.22,
+    "dfa": 8.64,
+    "ndfa": 2.4
+  },
+  "ndfa_minus_dfa_by_update": {
+    "sgd": 4.37,
+    "sgd_sr": 3.71,
+    "ns_sr": -2.53
+  },
+  "bp_minus_ndfa_by_update": {
+    "sgd": 5.69,
+    "sgd_sr": 4.65,
+    "ns_sr": 1.03
+  },
+  "mean_sr_effect": 1.26,
+  "mean_ns_effect": 3.27,
+  "mean_ndfa_minus_dfa": 1.85,
+  "mean_bp_minus_ndfa": 3.79
+}</pre>
+            </div>
+            
+            <div class="card">
+              <h2>CIFAR-100 VisionTransformer (patch=8, depth=3, rank=32) [FP16]</h2>
+              <p class="meta">Task: <code>vit</code> | Precision: <code>fp16</code> | NDFA Rank: <code>32</code> | Epochs: <code>12</code></p>
+              <table>
+                <thead><tr><th>Credit \ Update</th><th>SGD (RTN)</th><th>SGD + SR</th><th>NS + SR</th></tr></thead>
+                <tbody><tr><td><b>BP</b></td><td><b>34.74%</b> <span class='sub'>(fin 34.74%, lr=0.3)</span></td><td><b>35.07%</b> <span class='sub'>(fin 34.79%, lr=0.3)</span></td><td><b>41.54%</b> <span class='sub'>(fin 41.14%, lr=0.12)</span></td></tr><tr><td><b>DFA</b></td><td><b>21.69%</b> <span class='sub'>(fin 21.09%, lr=0.1)</span></td><td><b>21.44%</b> <span class='sub'>(fin 21.18%, lr=0.1)</span></td><td><b>34.23%</b> <span class='sub'>(fin 34.10%, lr=0.12)</span></td></tr><tr><td><b>NDFA</b></td><td><b>33.01%</b> <span class='sub'>(fin 33.01%, lr=0.3)</span></td><td><b>32.90%</b> <span class='sub'>(fin 32.90%, lr=0.3)</span></td><td><b>38.77%</b> <span class='sub'>(fin 37.99%, lr=0.12)</span></td></tr></tbody>
+              </table>
+              <p class="marg">
+                <b>Mean Marginal Effects:</b>
+                SR = <code>-0.01%</code> |
+                NS = <code>+8.38%</code> |
+                NDFA - DFA = <code>+9.11%</code> |
+                BP - NDFA = <code>+2.22%</code>
+              </p>
+              <pre>{
+  "sr_effect_by_credit": {
+    "bp": 0.33,
+    "dfa": -0.25,
+    "ndfa": -0.11
+  },
+  "ns_effect_by_credit": {
+    "bp": 6.47,
+    "dfa": 12.79,
+    "ndfa": 5.87
+  },
+  "ndfa_minus_dfa_by_update": {
+    "sgd": 11.32,
+    "sgd_sr": 11.46,
+    "ns_sr": 4.54
+  },
+  "bp_minus_ndfa_by_update": {
+    "sgd": 1.73,
+    "sgd_sr": 2.17,
+    "ns_sr": 2.77
+  },
+  "mean_sr_effect": -0.01,
+  "mean_ns_effect": 8.38,
+  "mean_ndfa_minus_dfa": 9.11,
+  "mean_bp_minus_ndfa": 2.22
+}</pre>
+            </div>
+            
+            <div class="card">
+              <h2>CIFAR-100 VisionTransformer (patch=8, depth=3, rank=32) [FP8]</h2>
+              <p class="meta">Task: <code>vit</code> | Precision: <code>fp8</code> | NDFA Rank: <code>32</code> | Epochs: <code>12</code></p>
+              <table>
+                <thead><tr><th>Credit \ Update</th><th>SGD (RTN)</th><th>SGD + SR</th><th>NS + SR</th></tr></thead>
+                <tbody><tr><td><b>BP</b></td><td><b>35.20%</b> <span class='sub'>(fin 35.20%, lr=0.3)</span></td><td><b>34.70%</b> <span class='sub'>(fin 34.70%, lr=0.1)</span></td><td><b>39.29%</b> <span class='sub'>(fin 39.28%, lr=0.12)</span></td></tr><tr><td><b>DFA</b></td><td><b>15.33%</b> <span class='sub'>(fin 15.26%, lr=0.1)</span></td><td><b>22.02%</b> <span class='sub'>(fin 22.02%, lr=0.1)</span></td><td><b>31.82%</b> <span class='sub'>(fin 31.54%, lr=0.12)</span></td></tr><tr><td><b>NDFA</b></td><td><b>28.68%</b> <span class='sub'>(fin 28.68%, lr=0.3)</span></td><td><b>29.66%</b> <span class='sub'>(fin 29.66%, lr=0.3)</span></td><td><b>35.83%</b> <span class='sub'>(fin 34.90%, lr=0.12)</span></td></tr></tbody>
+              </table>
+              <p class="marg">
+                <b>Mean Marginal Effects:</b>
+                SR = <code>+2.39%</code> |
+                NS = <code>+6.85%</code> |
+                NDFA - DFA = <code>+8.33%</code> |
+                BP - NDFA = <code>+5.01%</code>
+              </p>
+              <pre>{
+  "sr_effect_by_credit": {
+    "bp": -0.5,
+    "dfa": 6.69,
+    "ndfa": 0.98
+  },
+  "ns_effect_by_credit": {
+    "bp": 4.59,
+    "dfa": 9.8,
+    "ndfa": 6.17
+  },
+  "ndfa_minus_dfa_by_update": {
+    "sgd": 13.35,
+    "sgd_sr": 7.64,
+    "ns_sr": 4.01
+  },
+  "bp_minus_ndfa_by_update": {
+    "sgd": 6.52,
+    "sgd_sr": 5.04,
+    "ns_sr": 3.46
+  },
+  "mean_sr_effect": 2.39,
+  "mean_ns_effect": 6.85,
+  "mean_ndfa_minus_dfa": 8.33,
+  "mean_bp_minus_ndfa": 5.01
+}</pre>
+            </div>
+            
+</body>
+</html>

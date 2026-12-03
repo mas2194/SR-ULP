@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="365.0" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">11. Time-to-Loss (Target Val Loss &lt;= 9.80)</text>
+<line x1="70" y1="265.0" x2="660" y2="265.0" stroke="#f3f4f6"/>
+<text x="62" y="269.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.0</text>
+<line x1="70" y1="209.2" x2="660" y2="209.2" stroke="#f3f4f6"/>
+<text x="62" y="213.2" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.2</text>
+<line x1="70" y1="153.5" x2="660" y2="153.5" stroke="#f3f4f6"/>
+<text x="62" y="157.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.5</text>
+<line x1="70" y1="97.8" x2="660" y2="97.8" stroke="#f3f4f6"/>
+<text x="62" y="101.8" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.8</text>
+<line x1="70" y1="42.0" x2="660" y2="42.0" stroke="#f3f4f6"/>
+<text x="62" y="46.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.0</text>
+<rect x="70" y="42" width="590" height="223" fill="none" stroke="#9ca3af"/>
+<text x="16" y="153.5" text-anchor="middle" transform="rotate(-90 16 153.5)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Seconds to Target</text>
+<rect x="101.5" y="243.7" width="133.7" height="21.3" fill="#2563eb"/>
+<text x="168.3" y="239.7" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">0.1</text>
+<text x="168.3" y="277" text-anchor="end" transform="rotate(-35 168.3 277)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">BP:fp16</text>
+<rect x="298.1" y="242.1" width="133.7" height="22.9" fill="#2563eb"/>
+<text x="365.0" y="238.1" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">0.1</text>
+<text x="365.0" y="277" text-anchor="end" transform="rotate(-35 365.0 277)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">bp_activation_chec</text>
+<rect x="494.8" y="250.2" width="133.7" height="14.8" fill="#2563eb"/>
+<text x="561.7" y="246.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">0.1</text>
+<text x="561.7" y="277" text-anchor="end" transform="rotate(-35 561.7 277)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">muon</text>
+</svg>

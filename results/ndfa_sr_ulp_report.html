@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>NDFA + Zero-State SR-ULP Benchmark Report</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 2rem auto; max-width: 1180px; color: #1f2937; background: #f9fafb; }
+  h1, h2 { color: #111827; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { padding: 0.5rem 0.65rem; border-bottom: 1px solid #e5e7eb; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; }
+  code { background: #f3f4f6; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>NDFA (arXiv:2610.36718) + Zero-State Low-Precision SR-ULP</h1>
+<p>Device: <code>mps</code> | Kernel Backend: <code>metal</code> | Total Elapsed: <code>1998.29s</code></p>
+
+<div class="card">
+<h2>Exp 1A: Real CIFAR-100 (100 classes) — Frozen Conv Stem + Deep ResMLP (depth=3, 8 layers)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>bp_adamw_fp32</code></td><td><b>36.6</b></td><td>36.6</td><td>0</td><td>0.000 MB</td><td>24.419 MB</td><td>10.604 MB</td><td><b>59.44 MB</b></td><td>0.874 s</td></tr>
+<tr><td><code>bp_adamw_fp16</code></td><td><b>34.29</b></td><td>34.29</td><td>0</td><td>0.000 MB</td><td>12.209 MB</td><td>6.354 MB</td><td><b>30.77 MB</b></td><td>0.578 s</td></tr>
+<tr><td><code>dfa_adamw_fp16</code></td><td><b>23.82</b></td><td>23.82</td><td>204,800</td><td>0.391 MB</td><td>12.600 MB</td><td>4.851 MB</td><td><b>29.66 MB</b></td><td>0.540 s</td></tr>
+<tr><td><code>ndfa_adamw_fp32</code></td><td><b>36.02</b></td><td>36.02</td><td>314,256</td><td>1.199 MB</td><td>26.816 MB</td><td>14.107 MB</td><td><b>67.74 MB</b></td><td>1.340 s</td></tr>
+<tr><td><code>ndfa_adamw_fp16</code></td><td><b>25.94</b></td><td>20.04</td><td>314,256</td><td>0.599 MB</td><td>13.408 MB</td><td>8.357 MB</td><td><b>35.17 MB</b></td><td>1.125 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_raw_fp16</code></td><td><b>22.42</b></td><td>22.42</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>1.688 MB</td><td><b>7.79 MB</b></td><td>0.410 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp16</code></td><td><b>33.72</b></td><td>33.72</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>1.688 MB</td><td><b>7.79 MB</b></td><td>1.437 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp8</code></td><td><b>33.12</b></td><td>33.12</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>1.688 MB</td><td><b>4.74 MB</b></td><td>1.546 s</td></tr>
+<tr><td><code>sr_ulp_block_local_fp8</code></td><td><b>32.23</b></td><td>30.47</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>1.031 MB</td><td><b>4.08 MB</b></td><td>1.819 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp16_r64</code></td><td><b>32.58</b></td><td>30.92</td><td>157,328</td><td>0.300 MB</td><td>0.300 MB</td><td>1.688 MB</td><td><b>8.09 MB</b></td><td>2.364 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r64</code></td><td><b>32.53</b></td><td>32.39</td><td>157,328</td><td>0.150 MB</td><td>0.150 MB</td><td>1.688 MB</td><td><b>4.89 MB</b></td><td>2.509 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r32</code></td><td><b>31.17</b></td><td>30.16</td><td>68,964</td><td>0.066 MB</td><td>0.066 MB</td><td>1.688 MB</td><td><b>4.81 MB</b></td><td>2.126 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_rf_fp8_r32</code></td><td><b>30.73</b></td><td>30.19</td><td>13,328</td><td>0.013 MB</td><td>0.013 MB</td><td>1.688 MB</td><td><b>4.75 MB</b></td><td>2.178 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 1B-1: Real CIFAR-10 — VisionTransformer (patch=8, depth=3, 15 layers)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>bp_adamw_fp32</code></td><td><b>67.89</b></td><td>67.89</td><td>0</td><td>0.000 MB</td><td>6.475 MB</td><td>90.621 MB</td><td><b>103.98 MB</b></td><td>2.764 s</td></tr>
+<tr><td><code>bp_adamw_fp16</code></td><td><b>65.42</b></td><td>65.25</td><td>0</td><td>0.000 MB</td><td>3.237 MB</td><td>55.371 MB</td><td><b>62.05 MB</b></td><td>2.313 s</td></tr>
+<tr><td><code>dfa_adamw_fp16</code></td><td><b>56.98</b></td><td>56.98</td><td>5,120</td><td>0.010 MB</td><td>3.247 MB</td><td>37.324 MB</td><td><b>44.01 MB</b></td><td>1.851 s</td></tr>
+<tr><td><code>ndfa_adamw_fp16</code></td><td><b>64.49</b></td><td>64.49</td><td>79,400</td><td>0.151 MB</td><td>3.540 MB</td><td>56.125 MB</td><td><b>63.41 MB</b></td><td>3.268 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp16</code></td><td><b>59.29</b></td><td>59.29</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>9.445 MB</td><td><b>11.27 MB</b></td><td>2.094 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp8</code></td><td><b>57.97</b></td><td>57.97</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>9.445 MB</td><td><b>10.46 MB</b></td><td>2.167 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp16_r32</code></td><td><b>67.18</b></td><td>67.12</td><td>19,880</td><td>0.038 MB</td><td>0.038 MB</td><td>9.445 MB</td><td><b>11.30 MB</b></td><td>4.247 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32</code></td><td><b>63.66</b></td><td>63.01</td><td>19,880</td><td>0.019 MB</td><td>0.019 MB</td><td>9.445 MB</td><td><b>10.48 MB</b></td><td>4.356 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 1B-2: Real CIFAR-100 — VisionTransformer (patch=8, depth=3, 15 layers)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>bp_adamw_fp32</code></td><td><b>37.8</b></td><td>37.77</td><td>0</td><td>0.000 MB</td><td>6.651 MB</td><td>90.709 MB</td><td><b>104.42 MB</b></td><td>2.745 s</td></tr>
+<tr><td><code>bp_adamw_fp16</code></td><td><b>34.73</b></td><td>34.63</td><td>0</td><td>0.000 MB</td><td>3.326 MB</td><td>55.459 MB</td><td><b>62.31 MB</b></td><td>2.303 s</td></tr>
+<tr><td><code>dfa_adamw_fp16</code></td><td><b>24.8</b></td><td>24.8</td><td>51,200</td><td>0.098 MB</td><td>3.423 MB</td><td>37.412 MB</td><td><b>44.36 MB</b></td><td>1.882 s</td></tr>
+<tr><td><code>ndfa_adamw_fp16</code></td><td><b>33.58</b></td><td>33.58</td><td>125,840</td><td>0.240 MB</td><td>3.806 MB</td><td>56.213 MB</td><td><b>64.03 MB</b></td><td>3.342 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp16</code></td><td><b>28.45</b></td><td>28.45</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>9.445 MB</td><td><b>11.31 MB</b></td><td>2.241 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp8</code></td><td><b>26.32</b></td><td>26.15</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>9.445 MB</td><td><b>10.48 MB</b></td><td>2.254 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp16_r32</code></td><td><b>37.77</b></td><td>37.25</td><td>31,760</td><td>0.061 MB</td><td>0.061 MB</td><td>9.445 MB</td><td><b>11.37 MB</b></td><td>4.565 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32</code></td><td><b>34.4</b></td><td>34.4</td><td>31,760</td><td>0.030 MB</td><td>0.030 MB</td><td>9.445 MB</td><td><b>10.51 MB</b></td><td>4.510 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 1B-3: Real CIFAR-10 — Deep 3D MLPMixer (depth=2, 11 layers)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>bp_adamw_fp32</code></td><td><b>67.23</b></td><td>67.23</td><td>0</td><td>0.000 MB</td><td>9.270 MB</td><td>74.090 MB</td><td><b>92.63 MB</b></td><td>1.974 s</td></tr>
+<tr><td><code>bp_adamw_fp16</code></td><td><b>62.07</b></td><td>61.94</td><td>0</td><td>0.000 MB</td><td>4.635 MB</td><td>42.090 MB</td><td><b>51.36 MB</b></td><td>1.745 s</td></tr>
+<tr><td><code>dfa_adamw_fp16</code></td><td><b>55.32</b></td><td>55.32</td><td>3,840</td><td>0.007 MB</td><td>4.642 MB</td><td>38.059 MB</td><td><b>47.34 MB</b></td><td>1.584 s</td></tr>
+<tr><td><code>ndfa_adamw_fp16</code></td><td><b>63.63</b></td><td>63.63</td><td>59,550</td><td>0.114 MB</td><td>4.862 MB</td><td>51.655 MB</td><td><b>61.38 MB</b></td><td>2.610 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp16</code></td><td><b>57.74</b></td><td>57.74</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>10.203 MB</td><td><b>12.52 MB</b></td><td>1.665 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp8</code></td><td><b>54.53</b></td><td>54.28</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>10.203 MB</td><td><b>11.36 MB</b></td><td>1.699 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp16_r32</code></td><td><b>62.52</b></td><td>61.66</td><td>14,910</td><td>0.028 MB</td><td>0.028 MB</td><td>10.203 MB</td><td><b>12.55 MB</b></td><td>3.338 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32</code></td><td><b>60.52</b></td><td>59.78</td><td>14,910</td><td>0.014 MB</td><td>0.014 MB</td><td>10.203 MB</td><td><b>11.38 MB</b></td><td>3.446 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 2A: Fashion-MNIST Autoencoder (784→256→128→784, MSE)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best MSE</th><th>Best R² (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>bp_adamw_fp32</code></td><td><b>0.0631</b></td><td>93.67</td><td>0</td><td>0.000 MB</td><td>2.556 MB</td><td>1.523 MB</td><td><b>6.63 MB</b></td><td>0.097 s</td></tr>
+<tr><td><code>bp_adamw_fp16</code></td><td><b>0.0825</b></td><td>91.72</td><td>0</td><td>0.000 MB</td><td>1.278 MB</td><td>1.145 MB</td><td><b>3.70 MB</b></td><td>0.091 s</td></tr>
+<tr><td><code>ndfa_adamw_fp16</code></td><td><b>1.601</b></td><td>-60.62</td><td>251,680</td><td>0.480 MB</td><td>2.238 MB</td><td>1.678 MB</td><td><b>6.15 MB</b></td><td>0.305 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_raw_fp16</code></td><td><b>1253.8124</b></td><td>-125686.68</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>0.148 MB</td><td><b>0.79 MB</b></td><td>0.076 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp16</code></td><td><b>0.0993</b></td><td>90.04</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>0.148 MB</td><td><b>0.79 MB</b></td><td>0.282 s</td></tr>
+<tr><td><code>sr_ulp_block_local_fp16</code></td><td><b>0.135</b></td><td>86.46</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>0.133 MB</td><td><b>0.77 MB</b></td><td>0.331 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp16_r64</code></td><td><b>0.0848</b></td><td>91.49</td><td>126,624</td><td>0.241 MB</td><td>0.241 MB</td><td>0.148 MB</td><td><b>1.03 MB</b></td><td>0.731 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r64</code></td><td><b>0.0928</b></td><td>90.69</td><td>126,624</td><td>0.121 MB</td><td>0.121 MB</td><td>0.148 MB</td><td><b>0.59 MB</b></td><td>0.754 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r64</code></td><td><b>0.0942</b></td><td>90.55</td><td>75,664</td><td>0.072 MB</td><td>0.072 MB</td><td>0.148 MB</td><td><b>0.54 MB</b></td><td>0.634 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 2B: CausalTransformer (depth=3) Next-Token Prediction</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>bp_adamw_fp32</code></td><td><b>96.29</b></td><td>96.29</td><td>0</td><td>0.000 MB</td><td>2.329 MB</td><td>91.141 MB</td><td><b>96.28 MB</b></td><td>1.030 s</td></tr>
+<tr><td><code>bp_adamw_fp16</code></td><td><b>96.24</b></td><td>96.22</td><td>0</td><td>0.000 MB</td><td>1.164 MB</td><td>58.891 MB</td><td><b>61.46 MB</b></td><td>0.854 s</td></tr>
+<tr><td><code>sr_ulp_sign_dfa_fp16</code></td><td><b>94.93</b></td><td>94.93</td><td>0</td><td>0.000 MB</td><td>0.000 MB</td><td>8.750 MB</td><td><b>9.58 MB</b></td><td>0.848 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp16_r32</code></td><td><b>96.18</b></td><td>96.09</td><td>20,736</td><td>0.040 MB</td><td>0.040 MB</td><td>8.750 MB</td><td><b>9.62 MB</b></td><td>1.510 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32</code></td><td><b>95.47</b></td><td>95.37</td><td>20,736</td><td>0.020 MB</td><td>0.020 MB</td><td>8.750 MB</td><td><b>9.31 MB</b></td><td>1.538 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 3A: Parameter & Memory Reduction Sweep — CIFAR-100 ResMLP (FP8)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>sr_ulp_ndfa_fp8_r128</code></td><td><b>32.93</b></td><td>32.25</td><td>314,256</td><td>0.300 MB</td><td>0.300 MB</td><td>1.688 MB</td><td><b>5.04 MB</b></td><td>2.559 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r64</code></td><td><b>32.53</b></td><td>32.39</td><td>157,328</td><td>0.150 MB</td><td>0.150 MB</td><td>1.688 MB</td><td><b>4.89 MB</b></td><td>2.509 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32</code></td><td><b>30.91</b></td><td>30.63</td><td>78,864</td><td>0.075 MB</td><td>0.075 MB</td><td>1.688 MB</td><td><b>4.82 MB</b></td><td>2.254 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r16</code></td><td><b>28.13</b></td><td>27.76</td><td>39,632</td><td>0.038 MB</td><td>0.038 MB</td><td>1.688 MB</td><td><b>4.78 MB</b></td><td>2.266 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r8</code></td><td><b>26.53</b></td><td>24.7</td><td>20,016</td><td>0.019 MB</td><td>0.019 MB</td><td>1.688 MB</td><td><b>4.76 MB</b></td><td>2.270 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r64</code></td><td><b>32.64</b></td><td>30.96</td><td>137,828</td><td>0.131 MB</td><td>0.131 MB</td><td>1.688 MB</td><td><b>4.87 MB</b></td><td>2.507 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r32</code></td><td><b>31.17</b></td><td>30.16</td><td>68,964</td><td>0.066 MB</td><td>0.066 MB</td><td>1.688 MB</td><td><b>4.81 MB</b></td><td>2.126 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r16</code></td><td><b>28.9</b></td><td>27.61</td><td>34,532</td><td>0.033 MB</td><td>0.033 MB</td><td>1.688 MB</td><td><b>4.77 MB</b></td><td>2.157 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_rf_fp8_r64</code></td><td><b>31.79</b></td><td>30.81</td><td>26,256</td><td>0.025 MB</td><td>0.025 MB</td><td>1.688 MB</td><td><b>4.76 MB</b></td><td>2.360 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_rf_fp8_r32</code></td><td><b>30.73</b></td><td>30.19</td><td>13,328</td><td>0.013 MB</td><td>0.013 MB</td><td>1.688 MB</td><td><b>4.75 MB</b></td><td>2.178 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32_layer</code></td><td><b>30.05</b></td><td>29.46</td><td>138,012</td><td>0.132 MB</td><td>0.132 MB</td><td>2.562 MB</td><td><b>5.75 MB</b></td><td>2.573 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 3B: Parameter & Memory Reduction Sweep — CIFAR-100 ViT-p8 (FP8)</h2>
+<table>
+<thead><tr><th>Method</th><th>Best Acc (%)</th><th>Final Acc (%)</th><th>Surrogate Params</th><th>Surrogate MB</th><th>Opt State MB</th><th>Act Cache MB</th><th>Total RAM</th><th>s/epoch</th></tr></thead>
+<tbody><tr><td><code>sr_ulp_ndfa_fp8_r128</code></td><td><b>36.1</b></td><td>35.7</td><td>125,840</td><td>0.120 MB</td><td>0.120 MB</td><td>9.445 MB</td><td><b>10.60 MB</b></td><td>5.791 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r64</code></td><td><b>36.05</b></td><td>35.64</td><td>63,120</td><td>0.060 MB</td><td>0.060 MB</td><td>9.445 MB</td><td><b>10.54 MB</b></td><td>4.975 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r32</code></td><td><b>34.4</b></td><td>34.4</td><td>31,760</td><td>0.030 MB</td><td>0.030 MB</td><td>9.445 MB</td><td><b>10.51 MB</b></td><td>4.510 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r16</code></td><td><b>32.72</b></td><td>32.33</td><td>16,080</td><td>0.015 MB</td><td>0.015 MB</td><td>9.445 MB</td><td><b>10.50 MB</b></td><td>4.590 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_fp8_r8</code></td><td><b>30.64</b></td><td>29.82</td><td>8,240</td><td>0.008 MB</td><td>0.008 MB</td><td>9.445 MB</td><td><b>10.49 MB</b></td><td>5.829 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r32</code></td><td><b>34.45</b></td><td>34.11</td><td>21,860</td><td>0.021 MB</td><td>0.021 MB</td><td>9.445 MB</td><td><b>10.50 MB</b></td><td>5.896 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_shared_fp8_r16</code></td><td><b>32.42</b></td><td>31.51</td><td>10,980</td><td>0.011 MB</td><td>0.011 MB</td><td>9.445 MB</td><td><b>10.49 MB</b></td><td>5.744 s</td></tr>
+<tr><td><code>sr_ulp_ndfa_rf_fp8_r32</code></td><td><b>33.26</b></td><td>33.26</td><td>15,376</td><td>0.015 MB</td><td>0.015 MB</td><td>9.445 MB</td><td><b>10.49 MB</b></td><td>5.826 s</td></tr></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Exp 4: Hidden-Layer Gradient Cosine Alignment with True BP (CIFAR-100 ResMLP)</h2>
+<pre>{
+  "sign_dfa_fp16": [
+    -0.012,
+    -0.013,
+    -0.0117,
+    -0.0088,
+    0.0002,
+    -0.0066,
+    0.0023,
+    -0.001,
+    -0.0006,
+    0.0013
+  ],
+  "ndfa_rf_fp8_r32": [
+    0.1452,
+    0.2805,
+    0.3004,
+    0.3753,
+    0.4281,
+    0.4091,
+    0.4229,
+    0.433,
+    0.4518,
+    0.4416
+  ],
+  "ndfa_fp8_r32": [
+    0.2589,
+    0.4556,
+    0.4571,
+    0.5447,
+    0.5862,
+    0.4864,
+    0.5699,
+    0.3638,
+    0.4212,
+    0.4625
+  ],
+  "ndfa_fp16_r128": [
+    0.3916,
+    0.5754,
+    0.655,
+    0.7046,
+    0.734,
+    0.7069,
+    0.7025,
+    0.7238,
+    0.7145,
+    0.7229
+  ]
+}</pre>
+</div>
+
+</body>
+</html>

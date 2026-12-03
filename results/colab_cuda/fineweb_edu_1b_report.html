@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SR-ULP 1B FineWeb-Edu Pretraining Investigation</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 28px auto; max-width: 1120px; color: #111827; line-height: 1.5; }
+  h1, h2 { border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0 24px; font-size: 13px; }
+  th, td { border: 1px solid #d1d5db; padding: 6px 10px; text-align: left; }
+  th { background: #f9fafb; }
+  .meta { background: #f3f4f6; padding: 12px 16px; border-radius: 6px; font-size: 13px; }
+  .note { font-size: 12px; color: #4b5563; margin-top: -12px; margin-bottom: 18px; }
+  .fig-box { margin: 20px 0; }
+</style>
+</head>
+<body>
+<h1>SR-ULP 1B-Parameter LLM Pretraining Investigation on FineWeb-Edu</h1>
+<div class="meta">
+  <b>Hardware:</b> Intel(R) Xeon(R) CPU @ 2.20GHz (52.96 GB Unified RAM, device=cuda, backend=triton) |
+  <b>Profile:</b> quick | <b>Seeds:</b> [0, 1] |
+  <b>Dataset:</b> HuggingFaceFW/fineweb-edu (sample/10BT, Train=524,288 tok, Val=32,768 tok, Test=32,768 tok)
+</div>
+<h2>Suite 1: 1.012B Feasibility & Memory (B=4, T=256)</h2>
+<table><tr><th>Method</th><th>Status</th><th>Persistent</th><th>MPS Peak (Hook)</th><th>OS Phys Footprint</th><th>Bytes/Param</th><th>Step Time</th><th>Tok/s</th></tr><tr><td><code>bp_adamw_fp16</code></td><td>OK</td><td>7719.3 MB</td><td><b>9665.4 MB</b></td><td>1568.2 MB</td><td>10.02 B/p</td><td>323.1 ms</td><td>3169.3</td></tr><tr><td><code>apollo_fp16</code></td><td>OK</td><td>5530.9 MB</td><td><b>6271.2 MB</b></td><td>1671.8 MB</td><td>6.50 B/p</td><td>605.4 ms</td><td>1691.4</td></tr><tr><td><code>eco_fp8</code></td><td>OK</td><td>4825.6 MB</td><td><b>7188.7 MB</b></td><td>1672.8 MB</td><td>7.45 B/p</td><td>1751.1 ms</td><td>584.8</td></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td>OK</td><td>1929.8 MB</td><td><b>3497.3 MB</b></td><td>1623.6 MB</td><td>3.62 B/p</td><td>281.7 ms</td><td>3635.0</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td>OK</td><td>1929.8 MB</td><td><b>3271.4 MB</b></td><td>1621.8 MB</td><td>3.39 B/p</td><td>394.3 ms</td><td>2597.3</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td>OK</td><td>965.4 MB</td><td><b>2553.5 MB</b></td><td>1623.2 MB</td><td>2.65 B/p</td><td>233.4 ms</td><td>4386.4</td></tr><tr><td><code>sr_ulp_streaming_fp8_anneal</code></td><td>OK</td><td>965.4 MB</td><td><b>1672.8 MB</b></td><td>1627.1 MB</td><td>1.73 B/p</td><td>256.3 ms</td><td>3995.3</td></tr></table>
+<p class="note">Note: <i>MPS Peak (Hook)</i> is sampled across all module forward/backward hooks by <code>IntraStepMPSPeakHook</code>; <i>OS Phys Footprint</i> is the macOS Mach <code>task_vm_info</code> kernel-tracked peak process memory inside isolated per-method subprocesses.</p>
+<h2>Suite 2: 1.012B Head-to-Head Pretraining on FineWeb-Edu</h2>
+<table><tr><th>Method</th><th>LR</th><th>Init Val</th><th>Final Val</th><th>Val PPL</th><th>Test PPL</th><th>Tok/s</th><th>Energy / Power</th></tr><tr><td><code>bp_adamw_fp16</code></td><td>0.0001</td><td>11.0428</td><td><b>8.6518</b></td><td>5720.40</td><td>5459.57</td><td>3128.6</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>bp_adamw_fp16_wide_mom</code></td><td>0.0004</td><td>11.0428</td><td><b>8.3216</b></td><td>4111.79</td><td>3911.80</td><td>1385.7</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>adafactor</code></td><td>0.001</td><td>11.0428</td><td><b>8.3359</b></td><td>4170.76</td><td>3897.75</td><td>1696.1</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>apollo_fp16</code></td><td>0.0002</td><td>11.0428</td><td><b>8.3700</b></td><td>4315.49</td><td>4102.22</td><td>1659.5</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>lowrank_all2d_fp16</code></td><td>0.0004</td><td>11.0428</td><td><b>8.2878</b></td><td>3975.24</td><td>3726.79</td><td>2555.1</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>eco_fp8</code></td><td>0.0002</td><td>11.0428</td><td><b>8.7260</b></td><td>6161.02</td><td>5862.75</td><td>583.9</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>lomo</code></td><td>0.03</td><td>11.0428</td><td><b>9.0055</b></td><td>8147.97</td><td>7961.50</td><td>4515.8</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td>0.16</td><td>11.0428</td><td><b>8.3800</b></td><td>4359.14</td><td>4186.09</td><td>4254.5</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp16_adamw_anneal</code></td><td>0.0002</td><td>11.0428</td><td><b>8.2790</b></td><td>3940.39</td><td>3733.88</td><td>3905.5</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td>0.0004</td><td>11.0428</td><td><b>8.1794</b></td><td>3566.77</td><td>3337.90</td><td>2620.7</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td>0.16</td><td>11.0428</td><td><b>8.3800</b></td><td>4358.86</td><td>4185.88</td><td>3095.8</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td>0.16</td><td>11.0428</td><td><b>8.3822</b></td><td>4368.79</td><td>4183.82</td><td>4393.2</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp8_ema_anneal</code></td><td>0.16</td><td>11.0428</td><td><b>8.3682</b></td><td>4307.84</td><td>4135.07</td><td>2318.1</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp8_adamw_anneal</code></td><td>0.0001</td><td>11.0428</td><td><b>8.5551</b></td><td>5193.04</td><td>4985.62</td><td>3700.0</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>0.0004</td><td>11.0428</td><td><b>8.1988</b></td><td>3636.56</td><td>3409.00</td><td>2292.7</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_streaming_fp8_anneal</code></td><td>0.16</td><td>11.0428</td><td><b>8.4298</b></td><td>4581.81</td><td>4407.74</td><td>3895.4</td><td>0.0 J (0.00W / pk 0.00W)</td></tr><tr><td><code>sr_ulp_sdfa_subspace_fp8_anneal</code></td><td>0.05</td><td>11.0428</td><td><b>8.9124</b></td><td>7423.30</td><td>7181.24</td><td>971.2</td><td>0.0 J (0.00W / pk 0.00W)</td></tr></table>
+<h3>Multi-Seed Repeatability Summary</h3>
+<table><tr><th>Method</th><th>Seeds</th><th>Val Loss (Mean &plusmn; Std)</th><th>Val PPL (Mean &plusmn; Std)</th><th>Test PPL (Mean &plusmn; Std)</th></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td>[0, 1]</td><td>8.4477 &plusmn; 0.0677</td><td><b>4675.33 &plusmn; 316.19</b></td><td>4451.36 &plusmn; 265.27</td></tr><tr><td><code>sr_ulp_4pillar_fp16_adamw_anneal</code></td><td>[0, 1]</td><td>8.5264 &plusmn; 0.2473</td><td><b>5201.18 &plusmn; 1260.79</b></td><td>4955.64 &plusmn; 1221.76</td></tr><tr><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td>[0, 1]</td><td>8.1700 &plusmn; 0.0094</td><td><b>3533.40 &plusmn; 33.37</b></td><td>3264.70 &plusmn; 73.20</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td>[0, 1]</td><td>8.4477 &plusmn; 0.0677</td><td><b>4674.90 &plusmn; 316.04</b></td><td>4450.85 &plusmn; 264.97</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td>[0, 1]</td><td>8.4367 &plusmn; 0.0546</td><td><b>4620.52 &plusmn; 251.74</b></td><td>4383.66 &plusmn; 199.84</td></tr><tr><td><code>sr_ulp_4pillar_fp8_ema_anneal</code></td><td>[0, 1]</td><td>8.3575 &plusmn; 0.0107</td><td><b>4262.29 &plusmn; 45.55</b></td><td>4018.09 &plusmn; 116.97</td></tr><tr><td><code>sr_ulp_4pillar_fp8_adamw_anneal</code></td><td>[0, 1]</td><td>8.8593 &plusmn; 0.3043</td><td><b>7368.00 &plusmn; 2174.96</b></td><td>7123.85 &plusmn; 2138.23</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>[0, 1]</td><td>8.1864 &plusmn; 0.0124</td><td><b>3592.02 &plusmn; 44.54</b></td><td>3321.77 &plusmn; 87.23</td></tr><tr><td><code>sr_ulp_streaming_fp8_anneal</code></td><td>[0, 1]</td><td>8.4160 &plusmn; 0.0138</td><td><b>4519.11 &plusmn; 62.70</b></td><td>4308.35 &plusmn; 99.38</td></tr><tr><td><code>bp_adamw_fp16</code></td><td>[0, 1]</td><td>8.6534 &plusmn; 0.0016</td><td><b>5729.91 &plusmn; 9.51</b></td><td>5388.20 &plusmn; 71.37</td></tr><tr><td><code>bp_adamw_fp16_wide_mom</code></td><td>[0, 1]</td><td>8.3161 &plusmn; 0.0055</td><td><b>4089.26 &plusmn; 22.53</b></td><td>3806.38 &plusmn; 105.42</td></tr><tr><td><code>eco_fp8</code></td><td>[0, 1]</td><td>8.7426 &plusmn; 0.0165</td><td><b>6264.59 &plusmn; 103.57</b></td><td>5859.35 &plusmn; 3.40</td></tr><tr><td><code>apollo_fp16</code></td><td>[0, 1]</td><td>8.3898 &plusmn; 0.0199</td><td><b>4402.98 &plusmn; 87.49</b></td><td>4151.20 &plusmn; 48.98</td></tr><tr><td><code>lowrank_all2d_fp16</code></td><td>[0, 1]</td><td>8.2898 &plusmn; 0.0020</td><td><b>3983.05 &plusmn; 7.81</b></td><td>3687.12 &plusmn; 39.66</td></tr></table>
+<h2>4-Pillar Precision &amp; Quantization Decomposition (FP16 vs FP16+Act8 vs FP8)</h2>
+<table><tr><th>Method</th><th>Persistent</th><th>MPS Peak</th><th>ActCache</th><th>Step Time (Tok/s)</th><th>Suite 2 3-Seed (Val / Test PPL)</th><th>Suite 3 307K (Val / Test PPL)</th><th>Align (credit / opt_pre / post / cov)</th></tr><tr><td><code>apollo_fp16</code></td><td>5530.9 MB</td><td><b>6271.2 MB</b></td><td>1229.3 MB</td><td>605.4 ms (1691.4)</td><td>4402.98 &plusmn; 87.49 / 4151.20 &plusmn; 48.98</td><td><b>3651.51 / 3442.33</b></td><td>-</td></tr><tr><td><code>apollo_all2d_fp16</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>apollo_clamped10_legacy_fp16</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>lowrank_all2d_fp16</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>3983.05 &plusmn; 7.81 / 3687.12 &plusmn; 39.66</td><td><b>3624.47 / 3372.48</b></td><td>-</td></tr><tr><td><code>bp_adamw_fp16_wide_mom</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>4089.26 &plusmn; 22.53 / 3806.38 &plusmn; 105.42</td><td><b>3686.77 / 3482.83</b></td><td>-</td></tr><tr><td><code>bp_adamw_fp16</code></td><td>7719.3 MB</td><td><b>9665.4 MB</b></td><td>1229.3 MB</td><td>323.1 ms (3169.3)</td><td>5729.91 &plusmn; 9.51 / 5388.20 &plusmn; 71.37</td><td><b>4928.74 / 4644.81</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp16_adamw_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>5201.18 &plusmn; 1260.79 / 4955.64 &plusmn; 1221.76</td><td><b>3665.91 / 3429.09</b></td><td>+0.9890 / 0.5137 / +0.5136 / 0.9969</td></tr><tr><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>3533.40 &plusmn; 33.37 / 3264.70 &plusmn; 73.20</td><td><b>3456.46 / 3212.34</b></td><td>+0.9890 / 0.478 / +0.4773 / 0.9569</td></tr><tr><td><code>sr_ulp_4pillar_fp16_sketch_trust_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_adamw_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>7368.00 &plusmn; 2174.96 / 7123.85 &plusmn; 2138.23</td><td><b>4443.37 / 4241.75</b></td><td>+0.9887 / 0.5135 / +0.1898 / 0.3506</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>3592.02 &plusmn; 44.54 / 3321.77 &plusmn; 87.23</td><td><b>3507.38 / 3266.73</b></td><td>+0.9887 / 0.478 / +0.1607 / 0.2061</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_bf16sr_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_bf16mom_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_all2d_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_sketch_trust_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_sketch_trust_qctrl_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_sketch_trust_qstep_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_4pillar_fp8_ema_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>4262.29 &plusmn; 45.55 / 4018.09 &plusmn; 116.97</td><td><b>4001.70 / 3781.46</b></td><td>+0.9887 / 0.663 / +0.4719 / 0.4056</td></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td>1929.8 MB</td><td><b>3497.3 MB</b></td><td>484.1 MB</td><td>281.7 ms (3635.0)</td><td>4675.33 &plusmn; 316.19 / 4451.36 &plusmn; 265.27</td><td><b>4038.00 / 3813.88</b></td><td>+0.9890 / 0.6635 / +0.6634 / 0.9417</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td>1929.8 MB</td><td><b>3271.4 MB</b></td><td>258.1 MB</td><td>394.3 ms (2597.3)</td><td>4674.90 &plusmn; 316.04 / 4450.85 &plusmn; 264.97</td><td><b>4039.31 / 3816.40</b></td><td>+0.9887 / 0.6631 / +0.6631 / 0.9417</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td>965.4 MB</td><td><b>2553.5 MB</b></td><td>258.1 MB</td><td>233.4 ms (4386.4)</td><td>4620.52 &plusmn; 251.74 / 4383.66 &plusmn; 199.84</td><td><b>4025.50 / 3807.07</b></td><td>+0.9887 / 0.663 / +0.4832 / 0.3992</td></tr><tr><td><code>sr_ulp_skip_sdfa_k2_fp8_sketch_trust_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_skip_sdfa_recomp_fp8_sketch_trust_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_skip_sdfa_fp8_sketch_trust_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_td_ndfa_fp8_sketch_trust_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_skip_sdfa_recomp_fp8_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_skip_sdfa_fp8_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr><tr><td><code>sr_ulp_td_ndfa_fp8_anneal</code></td><td>-</td><td><b>-</b></td><td>-</td><td>-</td><td>-</td><td><b>-</b></td><td>-</td></tr></table>
+<h2>1B Separated Alignment, Descent &amp; Rounding Noise Decomposition</h2>
+<table><tr><th>Method</th><th>cos_credit</th><th>cos_opt_pre</th><th>cos_post</th><th>1st-Order Descent</th><th>Realized Descent</th><th>Rel ||&Delta;W||/||W||</th><th>E[||&xi;||&sup2;]</th><th>1-Step &Delta;L</th></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td>0.989</td><td>0.6635</td><td>0.6634</td><td>211.011286</td><td>211.011908</td><td>0.017814</td><td>0.009818</td><td>-3.1008</td></tr><tr><td><code>sr_ulp_4pillar_fp16_adamw_anneal</code></td><td>0.989</td><td>0.5137</td><td>0.5136</td><td>105.50335</td><td>105.50181</td><td>0.011504</td><td>0.009865</td><td>-3.15047</td></tr><tr><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td>0.989</td><td>0.478</td><td>0.4773</td><td>34.963877</td><td>34.963607</td><td>0.004103</td><td>0.010108</td><td>-3.40365</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td>0.9887</td><td>0.6631</td><td>0.6631</td><td>210.942305</td><td>210.942357</td><td>0.017818</td><td>0.009818</td><td>-3.10031</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td>0.9887</td><td>0.663</td><td>0.4832</td><td>211.278463</td><td>211.274446</td><td>0.024463</td><td>56.751213</td><td>-3.0898</td></tr><tr><td><code>sr_ulp_4pillar_fp8_ema_anneal</code></td><td>0.9887</td><td>0.663</td><td>0.4719</td><td>211.278689</td><td>218.171691</td><td>0.025867</td><td>56.751327</td><td>-3.10833</td></tr><tr><td><code>sr_ulp_4pillar_fp8_adamw_anneal</code></td><td>0.9887</td><td>0.5135</td><td>0.1898</td><td>52.800421</td><td>52.794589</td><td>0.015567</td><td>42.293863</td><td>-3.25797</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>0.9887</td><td>0.478</td><td>0.1607</td><td>35.009946</td><td>35.00892</td><td>0.012191</td><td>26.750138</td><td>-3.39284</td></tr><tr><td><code>sr_ulp_streaming_fp8_anneal</code></td><td>0.9887</td><td>0.663</td><td>0.0179</td><td>211.278744</td><td>10.210628</td><td>0.031952</td><td>56.751408</td><td>-0.79139</td></tr><tr><td><code>sr_ulp_sdfa_subspace_fp8_anneal</code></td><td>0.0204</td><td>0.0177</td><td>0.0057</td><td>0.956699</td><td>0.955833</td><td>0.009396</td><td>16.002038</td><td>-0.66239</td></tr></table>
+<h2>1B Same-State Update Conversion Metrics vs Canonical APOLLO (<code>U_SR</code> vs <code>U_APOLLO</code>)</h2><p class="note">Measured under identical <code>(W_t, batch, OptState_t)</code> across all parameters including <code>embed_in</code>, <code>LayerNorm</code>, and biases. <code>oracle_grad</code> isolates pure update-conversion error from credit-assignment error; <code>E[post] vs pre</code> verifies closed-form SR-ULP unbiasedness.</p><table><tr><th>Method</th><th>cos_update (pre)</th><th>rel_err (pre)</th><th>cos(E[post], pre)</th><th>rel(E[post], pre)</th><th>cos_update (post)</th><th>rel_err (post)</th><th>cos_update (oracle_grad)</th><th>rel_err (oracle_grad)</th><th>||U_SR||/||U_APOLLO||</th></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td><b>0.830218</b></td><td>0.986448</td><td><b>1.0</b></td><td>1e-06</td><td>0.830155</td><td>0.986448</td><td><b>0.84287</b></td><td>0.986962</td><td>0.016375</td></tr><tr><td><code>sr_ulp_4pillar_fp16_adamw_anneal</code></td><td><b>0.785118</b></td><td>7.685421</td><td><b>1.0</b></td><td>2e-06</td><td>0.784866</td><td>7.688251</td><td><b>0.801797</b></td><td>7.575255</td><td>8.445542</td></tr><tr><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td><b>0.98537</b></td><td>0.178286</td><td><b>1.0</b></td><td>6e-06</td><td>0.982761</td><td>0.193684</td><td><b>1.0</b></td><td>0.0</td><td>1.037711</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td><b>0.829821</b></td><td>0.986452</td><td><b>1.0</b></td><td>1e-06</td><td>0.829759</td><td>0.986452</td><td><b>0.84287</b></td><td>0.986962</td><td>0.016378</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td><b>0.829619</b></td><td>0.986472</td><td><b>1.0</b></td><td>2e-06</td><td>0.605047</td><td>0.986592</td><td><b>0.842571</b></td><td>0.986984</td><td>0.016358</td></tr><tr><td><code>sr_ulp_4pillar_fp8_ema_anneal</code></td><td><b>0.829619</b></td><td>0.986472</td><td><b>1.0</b></td><td>2e-06</td><td>0.608206</td><td>0.985758</td><td><b>0.842571</b></td><td>0.986984</td><td>0.016358</td></tr><tr><td><code>sr_ulp_4pillar_fp8_adamw_anneal</code></td><td><b>0.784803</b></td><td>7.671561</td><td><b>1.0</b></td><td>6e-06</td><td>0.290059</td><td>22.541883</td><td><b>0.801829</b></td><td>7.560625</td><td>8.43129</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td><b>0.985044</b></td><td>0.180325</td><td><b>1.0</b></td><td>8e-06</td><td>0.334459</td><td>2.881424</td><td><b>1.0</b></td><td>0.0</td><td>1.038222</td></tr><tr><td><code>sr_ulp_streaming_fp8_anneal</code></td><td><b>0.829618</b></td><td>0.986472</td><td><b>1.0</b></td><td>2e-06</td><td>0.030637</td><td>0.999532</td><td><b>0.842571</b></td><td>0.986984</td><td>0.016358</td></tr><tr><td><code>sr_ulp_sdfa_subspace_fp8_anneal</code></td><td><b>0.020465</b></td><td>0.999858</td><td><b>1.0</b></td><td>8e-06</td><td>0.006555</td><td>1.000199</td><td><b>0.707136</b></td><td>0.990909</td><td>0.008868</td></tr></table>
+<h3>1B In-Training Same-State Update Alignment Trajectory</h3><table><tr><th>Config</th><th>Step</th><th>cos_credit</th><th>cos_upd(pre)</th><th>rel_err(pre)</th><th>cos(E[post],pre)</th><th>cos_upd(post)</th><th>rel_err(post)</th><th>cos_upd(oracle)</th><th>rel_err(oracle)</th></tr><tr><td><code>sr_ulp_fp16_canonical_apollo_lr4e4</code></td><td>1</td><td>0.990652</td><td><b>0.986789</b></td><td>0.169682</td><td>1.0</td><td>0.930866</td><td>0.402421</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp16_canonical_apollo_lr4e4</code></td><td>16</td><td>0.961391</td><td><b>0.995195</b></td><td>0.105573</td><td>1.0</td><td>0.990834</td><td>0.143494</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp16_canonical_apollo_lr4e4</code></td><td>32</td><td>0.929203</td><td><b>0.993174</b></td><td>0.116983</td><td>1.0</td><td>0.987883</td><td>0.15643</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp16_canonical_apollo_lr4e4</code></td><td>64</td><td>0.881595</td><td><b>0.99235</b></td><td>0.133416</td><td>1.0</td><td>0.902489</td><td>0.495167</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_lr4e4</code></td><td>1</td><td>0.990335</td><td><b>0.98639</b></td><td>0.172193</td><td>1.0</td><td>0.136956</td><td>7.400442</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_lr4e4</code></td><td>16</td><td>0.897353</td><td><b>0.992992</b></td><td>0.124965</td><td>1.0</td><td>0.313459</td><td>3.109133</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_lr4e4</code></td><td>32</td><td>0.881125</td><td><b>0.992236</b></td><td>0.125796</td><td>1.0</td><td>0.296119</td><td>3.237912</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_lr4e4</code></td><td>64</td><td>0.879233</td><td><b>0.992184</b></td><td>0.135155</td><td>1.0</td><td>0.117907</td><td>8.720823</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_all2d_lr4e4</code></td><td>1</td><td>0.990335</td><td><b>0.983981</b></td><td>0.179762</td><td>1.0</td><td>0.121768</td><td>8.075996</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_all2d_lr4e4</code></td><td>16</td><td>0.961947</td><td><b>0.933261</b></td><td>0.366497</td><td>1.0</td><td>0.128437</td><td>7.25516</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_all2d_lr4e4</code></td><td>32</td><td>0.814078</td><td><b>0.952531</b></td><td>0.308161</td><td>1.0</td><td>0.150675</td><td>6.256515</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_all2d_lr4e4</code></td><td>64</td><td>0.995567</td><td><b>0.936708</b></td><td>0.366111</td><td>1.0</td><td>0.058895</td><td>16.55703</td><td>1.0</td><td>0.0</td></tr><tr><td><code>sr_ulp_fp16_sketch_trust_lr2e4</code></td><td>1</td><td>0.990652</td><td><b>0.681697</b></td><td>5.594657</td><td>1.0</td><td>0.644576</td><td>8.740607</td><td>0.659692</td><td>7.567737</td></tr><tr><td><code>sr_ulp_fp16_sketch_trust_lr2e4</code></td><td>16</td><td>0.892563</td><td><b>0.545769</b></td><td>2.401854</td><td>1.0</td><td>0.56064</td><td>2.229543</td><td>0.713316</td><td>2.896574</td></tr><tr><td><code>sr_ulp_fp16_sketch_trust_lr2e4</code></td><td>32</td><td>0.853095</td><td><b>0.240948</b></td><td>2.85273</td><td>1.0</td><td>0.262477</td><td>2.817755</td><td>0.304576</td><td>2.377233</td></tr><tr><td><code>sr_ulp_fp16_sketch_trust_lr2e4</code></td><td>64</td><td>0.999599</td><td><b>0.24052</b></td><td>2.887964</td><td>1.0</td><td>0.230318</td><td>3.297989</td><td>0.272921</td><td>2.643404</td></tr><tr><td><code>sr_ulp_fp8_sketch_trust_lr2e4</code></td><td>1</td><td>0.990337</td><td><b>0.67965</b></td><td>5.593484</td><td>1.0</td><td>0.209413</td><td>28.500604</td><td>0.658202</td><td>7.563225</td></tr><tr><td><code>sr_ulp_fp8_sketch_trust_lr2e4</code></td><td>16</td><td>0.846396</td><td><b>0.50991</b></td><td>2.464652</td><td>1.0</td><td>0.142747</td><td>9.618363</td><td>0.705027</td><td>2.879439</td></tr><tr><td><code>sr_ulp_fp8_sketch_trust_lr2e4</code></td><td>32</td><td>0.856369</td><td><b>0.243647</b></td><td>2.83713</td><td>1.0</td><td>0.065719</td><td>11.595515</td><td>0.305215</td><td>2.361322</td></tr><tr><td><code>sr_ulp_fp8_sketch_trust_lr2e4</code></td><td>64</td><td>0.999307</td><td><b>0.240945</b></td><td>2.901418</td><td>1.0</td><td>0.03296</td><td>23.794166</td><td>0.27431</td><td>2.641039</td></tr></table>
+<h2>Suite 3: Matched-Token Extended Horizon, Power-Law Fit &amp; 1B Alignment</h2>
+<table><tr><th>Method</th><th>Tokens</th><th>Final Val</th><th>Val PPL</th><th>Test PPL</th><th>Power-Law alpha</th><th>Power (Avg / Peak)</th><th>Align pre/post</th></tr><tr><td><code>sr_ulp_4pillar_fp16_anneal</code></td><td>20,480</td><td><b>8.3035</b></td><td>4038.00</td><td>3813.88</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.989 / 0.6634</td></tr><tr><td><code>sr_ulp_4pillar_fp16_adamw_anneal</code></td><td>20,480</td><td><b>8.2068</b></td><td>3665.91</td><td>3429.09</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.989 / 0.5136</td></tr><tr><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td>20,480</td><td><b>8.1480</b></td><td>3456.46</td><td>3212.34</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.989 / 0.4773</td></tr><tr><td><code>sr_ulp_4pillar_fp16_act8_anneal</code></td><td>20,480</td><td><b>8.3038</b></td><td>4039.31</td><td>3816.40</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.9887 / 0.6631</td></tr><tr><td><code>sr_ulp_4pillar_fp8_anneal</code></td><td>20,480</td><td><b>8.3004</b></td><td>4025.50</td><td>3807.07</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.9887 / 0.4832</td></tr><tr><td><code>sr_ulp_4pillar_fp8_ema_anneal</code></td><td>20,480</td><td><b>8.2945</b></td><td>4001.70</td><td>3781.46</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.9887 / 0.4719</td></tr><tr><td><code>sr_ulp_4pillar_fp8_adamw_anneal</code></td><td>20,480</td><td><b>8.3992</b></td><td>4443.37</td><td>4241.75</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.9887 / 0.1898</td></tr><tr><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>20,480</td><td><b>8.1626</b></td><td>3507.38</td><td>3266.73</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.9887 / 0.1607</td></tr><tr><td><code>sr_ulp_streaming_fp8_anneal</code></td><td>20,480</td><td><b>8.3376</b></td><td>4178.04</td><td>3956.78</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.9887 / 0.0179</td></tr><tr><td><code>sr_ulp_sdfa_subspace_fp8_anneal</code></td><td>20,480</td><td><b>8.7967</b></td><td>6612.57</td><td>6341.52</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>0.0204 / 0.0057</td></tr><tr><td><code>bp_adamw_fp16</code></td><td>20,480</td><td><b>8.5028</b></td><td>4928.74</td><td>4644.81</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>- / -</td></tr><tr><td><code>bp_adamw_fp16_wide_mom</code></td><td>20,480</td><td><b>8.2125</b></td><td>3686.77</td><td>3482.83</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>- / -</td></tr><tr><td><code>eco_fp8</code></td><td>20,480</td><td><b>8.5149</b></td><td>4988.42</td><td>4761.88</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>- / -</td></tr><tr><td><code>apollo_fp16</code></td><td>20,480</td><td><b>8.2029</b></td><td>3651.51</td><td>3442.33</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>- / -</td></tr><tr><td><code>lowrank_all2d_fp16</code></td><td>20,480</td><td><b>8.1955</b></td><td>3624.47</td><td>3372.48</td><td>- (R2=-)</td><td>0.00W / pk 0.00W</td><td>- / -</td></tr></table>
+<h2>Suite 5: Single-Factor Width-Scaling <code>w_rms</code> Ablation (Same Wang Init)</h2>
+<table><tr><th>Config</th><th>Tokens</th><th>Final Val</th><th>Val PPL</th><th>Test PPL</th><th>Align pre/post</th><th>Update Cov</th></tr><tr><td><code>fan_in_035_sqrt_d</code></td><td>32,768</td><td><b>8.1806</b></td><td>3571.01</td><td>3311.63</td><td>0.9887 / 0.4611</td><td>0.35902</td></tr><tr><td><code>legacy_fixed_003</code></td><td>32,768</td><td><b>8.1222</b></td><td>3368.54</td><td>3075.04</td><td>0.9887 / 0.8687</td><td>0.45001</td></tr></table>
+
+<h2>Suite 5: 1B Standard APOLLO vs SR-ULP APOLLO Scaling Reconciliation</h2><table><tr><th>Config</th><th>Method</th><th>LR</th><th>Tokens</th><th>Final Val</th><th>Val PPL</th><th>Test PPL</th></tr><tr><td><code>apollo_fp16_canonical_lr4e4</code></td><td><code>apollo_fp16</code></td><td>0.0004</td><td>65,536</td><td><b>7.6094</b></td><td>2016.98</td><td>1871.34</td></tr><tr><td><code>apollo_all2d_fp16_canonical_lr4e4</code></td><td><code>apollo_all2d_fp16</code></td><td>0.0004</td><td>65,536</td><td><b>8.3604</b></td><td>4274.33</td><td>4139.66</td></tr><tr><td><code>lowrank_all2d_fp16_ref_lr2e4</code></td><td><code>lowrank_all2d_fp16</code></td><td>0.0002</td><td>65,536</td><td><b>7.8117</b></td><td>2469.43</td><td>2288.18</td></tr><tr><td><code>sr_ulp_fp16_canonical_apollo_lr4e4</code></td><td><code>sr_ulp_4pillar_fp16_apollo_anneal</code></td><td>0.0004</td><td>65,536</td><td><b>7.6483</b></td><td>2097.10</td><td>1959.36</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_lr4e4</code></td><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>0.0004</td><td>65,536</td><td><b>7.6533</b></td><td>2107.50</td><td>1963.90</td></tr><tr><td><code>sr_ulp_fp8_canonical_apollo_all2d_lr4e4</code></td><td><code>sr_ulp_4pillar_fp8_apollo_all2d_anneal</code></td><td>0.0004</td><td>65,536</td><td><b>7.9218</b></td><td>2756.76</td><td>2622.42</td></tr><tr><td><code>sr_ulp_fp16_sketch_trust_lr2e4</code></td><td><code>sr_ulp_4pillar_fp16_sketch_trust_anneal</code></td><td>0.0002</td><td>65,536</td><td><b>7.8388</b></td><td>2537.04</td><td>2350.29</td></tr><tr><td><code>sr_ulp_fp8_sketch_trust_lr2e4</code></td><td><code>sr_ulp_4pillar_fp8_sketch_trust_anneal</code></td><td>0.0002</td><td>65,536</td><td><b>7.8430</b></td><td>2547.86</td><td>2355.21</td></tr></table>
+<h2>Suite 5b: 1B APOLLO Moment Precision &amp; Rounding Ablation (FP32 vs BF16-SR vs BF16-RNE)</h2><p class="note">Evaluates <code>apollo_moment_dtype</code> across <code>float32</code> (new default), <code>bfloat16_sr</code> (stochastic rounding), and legacy <code>bfloat16</code> (deterministic RNE) with symmetric same-state <code>cos_update_pre</code> probing.</p><table><tr><th>Config</th><th>Moment Dtype</th><th>OptState</th><th>MPS Peak</th><th>Step Time</th><th>Final Val</th><th>Val PPL</th><th>Test PPL</th><th>cos_upd_pre(step 64)</th><th>rel_err_pre(step 64)</th></tr><tr><td><code>fp16_apollo_fp32mom</code></td><td><code>float32</code></td><td>1671.2815 MB</td><td>5173.1216 MB</td><td>327.78 ms</td><td><b>8.1815</b></td><td>3574.33</td><td>3344.58</td><td>0.997177</td><td>0.103585</td></tr><tr><td><code>fp16_apollo_bf16sr</code></td><td><code>bfloat16_sr</code></td><td>835.6409 MB</td><td>4333.481 MB</td><td>494.64 ms</td><td><b>8.1822</b></td><td>3576.83</td><td>3345.43</td><td>0.997204</td><td>0.103572</td></tr><tr><td><code>fp16_apollo_bf16rne</code></td><td><code>bfloat16</code></td><td>835.6409 MB</td><td>4333.481 MB</td><td>336.0 ms</td><td><b>8.1825</b></td><td>3577.88</td><td>3346.44</td><td>0.997201</td><td>0.103602</td></tr><tr><td><code>fp8_apollo_fp32mom</code></td><td><code>float32</code></td><td>1671.2815 MB</td><td>4229.3384 MB</td><td>359.13 ms</td><td><b>8.1996</b></td><td>3639.48</td><td>3411.91</td><td>0.997239</td><td>0.103043</td></tr><tr><td><code>fp8_apollo_bf16sr</code></td><td><code>bfloat16_sr</code></td><td>835.6409 MB</td><td>3391.6978 MB</td><td>520.82 ms</td><td><b>8.1988</b></td><td>3636.65</td><td>3408.46</td><td>0.997228</td><td>0.103383</td></tr><tr><td><code>fp8_apollo_bf16rne</code></td><td><code>bfloat16</code></td><td>835.6409 MB</td><td>3391.6978 MB</td><td>361.03 ms</td><td><b>8.2001</b></td><td>3641.45</td><td>3413.21</td><td>0.997243</td><td>0.103183</td></tr><tr><td><code>fp8_apollo_all2d_fp32mom</code></td><td><code>float32</code></td><td>123.844 MB</td><td>3311.3843 MB</td><td>475.32 ms</td><td><b>8.8948</b></td><td>7294.17</td><td>7060.37</td><td>0.96299</td><td>0.272148</td></tr><tr><td><code>fp8_apollo_all2d_bf16rne</code></td><td><code>bfloat16</code></td><td>61.9221 MB</td><td>3250.6812 MB</td><td>484.98 ms</td><td><b>8.8957</b></td><td>7300.42</td><td>7067.06</td><td>0.963218</td><td>0.27131</td></tr></table><h3>Live 1B FineWeb-Edu Same-Gradient Moment Drift vs FP32</h3><p class="note">Identical BP gradients &amp; weights across representative 1B low-rank and vocab slices; inactive <code>embed_in</code> rows seen in steps 1..32 and silent afterward (<code>n=208</code>) second-moment decay ratio <code>v_t / v_FP32</code>: <code>bfloat16_rne=1.0132x</code>, <code>bfloat16_sr=1.0x</code>.</p><table><tr><th>Step</th><th>cos (BF16-RNE)</th><th>rel_err (BF16-RNE)</th><th>cos (BF16-SR)</th><th>rel_err (BF16-SR)</th><th>LowRank rel (RNE / SR)</th><th>Vocab rel (RNE / SR)</th></tr><tr><td>1</td><td>0.999999</td><td>0.001333</td><td>0.999998</td><td>0.001866</td><td>0.000332 / 0.000468</td><td>0.001817 / 0.002543</td></tr><tr><td>4</td><td>0.999997</td><td>0.00248</td><td>0.999994</td><td>0.00349</td><td>0.000546 / 0.000776</td><td>0.002847 / 0.004007</td></tr><tr><td>8</td><td>0.999995</td><td>0.003249</td><td>0.99999</td><td>0.004474</td><td>0.001005 / 0.001332</td><td>0.003548 / 0.004888</td></tr><tr><td>16</td><td>0.999992</td><td>0.004239</td><td>0.999984</td><td>0.00559</td><td>0.001996 / 0.002044</td><td>0.004337 / 0.005733</td></tr></table><h3>Moment Decay-Freeze &amp; Upward-Ratchet Audit (500 Non-Stationary Steps)</h3><p class="note">Inactive embedding row 200-step decay ratio (<code>v_t / v_FP32</code>): <code>float32=1.0x</code>, <code>bfloat16_sr=0.9987x</code>, <code>bfloat16_rne=1.2195x</code>.</p><table><tr><th>Step</th><th>v/v_FP32 (BF16-RNE)</th><th>v/v_FP32 (BF16-SR)</th><th>scale rel_err (RNE)</th><th>scale rel_err (SR)</th><th>scale/scale_FP32 (RNE)</th><th>scale/scale_FP32 (SR)</th></tr><tr><td>50</td><td>1.0003x</td><td>1.0x</td><td>0.0013</td><td>0.0018</td><td>0.9998x</td><td>1.0001x</td></tr><tr><td>150</td><td>1.0823x</td><td>1.0x</td><td>0.0377</td><td>0.0037</td><td>0.9623x</td><td>1.0001x</td></tr><tr><td>300</td><td>1.214x</td><td>1.0001x</td><td>0.0901</td><td>0.0049</td><td>0.9098x</td><td>1.0005x</td></tr><tr><td>500</td><td>1.4056x</td><td>0.9999x</td><td>0.1528</td><td>0.006</td><td>0.8472x</td><td>1.0007x</td></tr></table>
+<h2>Suite 5c: 1B FP8 Stochastic Rounding Expected-Update &amp; 1/&radic;K MC Verification</h2><p class="note">Checks exact closed-form conditional expectation <code>E[Delta W_post | X_cached]</code> and independent multi-sample Monte-Carlo averages (up to K=16) both before and after step-25 <code>row_e8m0</code> rescaling.</p><table><tr><th>Probe</th><th>min(lim / ord_max)</th><th>Clip Rate</th><th>Analytical E[post] cos</th><th>Analytical rel_err</th><th>K=1 (cos / rel_err)</th><th>Final MC (cos / rel_err)</th><th>Theo 1/&radic;K rel_err</th></tr><tr><td><code>fp8_apollo_step6_pre_rescale</code></td><td>448.0 / 126</td><td>0.0</td><td><b>1.0</b></td><td>9e-06</td><td>0.341501 / 2.750997</td><td><b>0.823409 / 0.688663</b> (K=16)</td><td>0.68795</td></tr><tr><td><code>fp8_apollo_step27_post_rescale</code></td><td>448.0 / 126</td><td>0.0</td><td><b>1.0</b></td><td>1.5e-05</td><td>0.288672 / 3.318251</td><td><b>0.769826 / 0.829844</b> (K=16)</td><td>0.829332</td></tr><tr><td><code>fp8_apollo_all2d_step27_post_rescale</code></td><td>448.0 / 126</td><td>0.0</td><td><b>1.0</b></td><td>4.5e-05</td><td>0.147736 / 6.685915</td><td><b>0.512603 / 1.672268</b> (K=16)</td><td>1.671755</td></tr><tr><td><code>fp8_4pillar_step27_post_rescale</code></td><td>448.0 / 126</td><td>0.0</td><td><b>1.0</b></td><td>1.6e-05</td><td>0.326557 / 2.843408</td><td><b>0.80951 / 0.712134</b> (K=16)</td><td>0.71398</td></tr></table>
+
+<h2>Suite 5: 1B Surrogate-Free Skip-SDFA (K-Hop &amp; Boundary Recompute) vs TD-NDFA Ablation</h2><table><tr><th>Config</th><th>Method</th><th>K-Hop</th><th>Recomp</th><th>Feedback Mem</th><th>cos_credit</th><th>ActCache</th><th>Step Time</th><th>Tokens</th><th>Final Val</th><th>Val PPL</th><th>Test PPL</th></tr><tr><td><code>skip_k1_apollo</code></td><td><code>sr_ulp_skip_sdfa_fp8_apollo_anneal</code></td><td>1</td><td>False</td><td>0.0 MB</td><td>0.8236</td><td>258.0098 MB</td><td>342.94 ms</td><td>16,384</td><td><b>8.2074</b></td><td>3668.15</td><td>3463.67</td></tr><tr><td><code>skip_k1_recomp_apollo</code></td><td><code>sr_ulp_skip_sdfa_recomp_fp8_apollo_anneal</code></td><td>1</td><td>True</td><td>0.0 MB</td><td>0.8236</td><td>50.0137 MB</td><td>371.382 ms</td><td>16,384</td><td><b>8.2116</b></td><td>3683.31</td><td>3479.65</td></tr><tr><td><code>skip_k2_apollo</code></td><td><code>sr_ulp_skip_sdfa_k2_fp8_apollo_anneal</code></td><td>2</td><td>False</td><td>0.0 MB</td><td>0.8397</td><td>258.041 MB</td><td>348.547 ms</td><td>16,384</td><td><b>8.2192</b></td><td>3711.40</td><td>3509.27</td></tr><tr><td><code>skip_k2_recomp_apollo</code></td><td><code>sr_ulp_skip_sdfa_k2_recomp_fp8_apollo_anneal</code></td><td>2</td><td>True</td><td>0.0 MB</td><td>0.8397</td><td>50.0176 MB</td><td>382.368 ms</td><td>16,384</td><td><b>8.2168</b></td><td>3702.71</td><td>3501.14</td></tr><tr><td><code>skip_k4_apollo</code></td><td><code>sr_ulp_skip_sdfa_k4_fp8_apollo_anneal</code></td><td>4</td><td>False</td><td>0.0 MB</td><td>0.8646</td><td>258.0566 MB</td><td>351.873 ms</td><td>16,384</td><td><b>8.1952</b></td><td>3623.35</td><td>3428.58</td></tr><tr><td><code>td_ndfa_lr0_apollo</code></td><td><code>sr_ulp_td_ndfa_fp8_apollo_anneal</code></td><td>1</td><td>False</td><td>0.0 MB</td><td>0.8236</td><td>258.0684 MB</td><td>404.643 ms</td><td>16,384</td><td><b>8.2094</b></td><td>3675.16</td><td>3471.80</td></tr><tr><td><code>td_ndfa_lr2e3_apollo</code></td><td><code>sr_ulp_td_ndfa_fp8_apollo_anneal</code></td><td>1</td><td>False</td><td>0.0 MB</td><td>0.8336</td><td>258.0684 MB</td><td>405.648 ms</td><td>16,384</td><td><b>8.2119</b></td><td>3684.38</td><td>3483.96</td></tr><tr><td><code>four_pillar_apollo_ref</code></td><td><code>sr_ulp_4pillar_fp8_apollo_anneal</code></td><td>16</td><td>False</td><td>0.0 MB</td><td>0.9492</td><td>258.0684 MB</td><td>353.943 ms</td><td>16,384</td><td><b>8.1990</b></td><td>3637.38</td><td>3441.03</td></tr></table>
+<h2>Figures</h2>
+<div class="fig-box"><h3>01_1b_loss_vs_tokens.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">1. Pythia-1B (1.012B) FineWeb-Edu Val Loss vs Tokens</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">7.92</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.00</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.76</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">5K</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">9.60</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">10K</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">10.4</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">15K</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">11.3</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">20K</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Training Tokens</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Validation Cross-Entropy Loss</text>
+<path d="M72.0,64.8 L293.5,251.8 L515.0,311.2" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#2563eb"/>
+<circle cx="293.5" cy="251.8" r="3" fill="#2563eb"/>
+<circle cx="515.0" cy="311.2" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_anneal</text>
+<path d="M72.0,64.8 L293.5,284.8 L515.0,319.9" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#059669"/>
+<circle cx="293.5" cy="284.8" r="3" fill="#059669"/>
+<circle cx="515.0" cy="319.9" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_adamw_ann</text>
+<path d="M72.0,64.8 L293.5,273.4 L515.0,325.2" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#dc2626"/>
+<circle cx="293.5" cy="273.4" r="3" fill="#dc2626"/>
+<circle cx="515.0" cy="325.2" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_apollo_an</text>
+<path d="M72.0,64.8 L293.5,251.9 L515.0,311.2" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#7c3aed"/>
+<circle cx="293.5" cy="251.9" r="3" fill="#7c3aed"/>
+<circle cx="515.0" cy="311.2" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_act8_anne</text>
+<path d="M72.0,64.8 L293.5,252.5 L515.0,311.5" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#d97706"/>
+<circle cx="293.5" cy="252.5" r="3" fill="#d97706"/>
+<circle cx="515.0" cy="311.5" r="3" fill="#d97706"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_anneal</text>
+<path d="M72.0,64.8 L293.5,263.0 L515.0,312.0" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0891b2"/>
+<circle cx="293.5" cy="263.0" r="3" fill="#0891b2"/>
+<circle cx="515.0" cy="312.0" r="3" fill="#0891b2"/>
+<line x1="527" y1="144" x2="543" y2="144" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="148" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_ema_anneal</text>
+<path d="M72.0,64.8 L293.5,261.2 L515.0,302.6" fill="none" stroke="#db2777" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#db2777"/>
+<circle cx="293.5" cy="261.2" r="3" fill="#db2777"/>
+<circle cx="515.0" cy="302.6" r="3" fill="#db2777"/>
+<line x1="527" y1="162" x2="543" y2="162" stroke="#db2777" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="166" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_adamw_anne</text>
+<path d="M72.0,64.8 L293.5,275.1 L515.0,323.9" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#4b5563"/>
+<circle cx="293.5" cy="275.1" r="3" fill="#4b5563"/>
+<circle cx="515.0" cy="323.9" r="3" fill="#4b5563"/>
+<line x1="527" y1="180" x2="543" y2="180" stroke="#4b5563" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="184" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_apollo_ann</text>
+<path d="M72.0,64.8 L293.5,276.4 L515.0,308.1" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0d9488"/>
+<circle cx="293.5" cy="276.4" r="3" fill="#0d9488"/>
+<circle cx="515.0" cy="308.1" r="3" fill="#0d9488"/>
+<line x1="527" y1="198" x2="543" y2="198" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="202" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_streaming_fp8_anneal</text>
+<path d="M72.0,64.8 L293.5,240.1 L515.0,266.8" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#ea580c"/>
+<circle cx="293.5" cy="240.1" r="3" fill="#ea580c"/>
+<circle cx="515.0" cy="266.8" r="3" fill="#ea580c"/>
+<line x1="527" y1="216" x2="543" y2="216" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="220" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_sdfa_subspace_fp8_anne</text>
+<path d="M72.0,64.8 L293.5,249.9 L515.0,293.3" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#4f46e5"/>
+<circle cx="293.5" cy="249.9" r="3" fill="#4f46e5"/>
+<circle cx="515.0" cy="293.3" r="3" fill="#4f46e5"/>
+<line x1="527" y1="234" x2="543" y2="234" stroke="#4f46e5" stroke-width="2.5"/>
+<text x="549" y="238" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:bp_adamw_fp16</text>
+<path d="M72.0,64.8 L293.5,278.6 L515.0,319.4" fill="none" stroke="#65a30d" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#65a30d"/>
+<circle cx="293.5" cy="278.6" r="3" fill="#65a30d"/>
+<circle cx="515.0" cy="319.4" r="3" fill="#65a30d"/>
+<line x1="527" y1="252" x2="543" y2="252" stroke="#65a30d" stroke-width="2.5"/>
+<text x="549" y="256" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:bp_adamw_fp16_wide_mom</text>
+<path d="M72.0,64.8 L293.5,248.8 L515.0,292.2" fill="none" stroke="#9333ea" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#9333ea"/>
+<circle cx="293.5" cy="248.8" r="3" fill="#9333ea"/>
+<circle cx="515.0" cy="292.2" r="3" fill="#9333ea"/>
+<line x1="527" y1="270" x2="543" y2="270" stroke="#9333ea" stroke-width="2.5"/>
+<text x="549" y="274" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:eco_fp8</text>
+<path d="M72.0,64.8 L293.5,269.2 L515.0,320.2" fill="none" stroke="#be123c" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#be123c"/>
+<circle cx="293.5" cy="269.2" r="3" fill="#be123c"/>
+<circle cx="515.0" cy="320.2" r="3" fill="#be123c"/>
+<line x1="527" y1="288" x2="543" y2="288" stroke="#be123c" stroke-width="2.5"/>
+<text x="549" y="292" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:apollo_fp16</text>
+<path d="M72.0,64.8 L293.5,265.2 L515.0,320.9" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0284c7"/>
+<circle cx="293.5" cy="265.2" r="3" fill="#0284c7"/>
+<circle cx="515.0" cy="320.9" r="3" fill="#0284c7"/>
+<line x1="527" y1="306" x2="543" y2="306" stroke="#0284c7" stroke-width="2.5"/>
+<text x="549" y="310" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:lowrank_all2d_fp16</text>
+<path d="M72.0,64.8 L249.2,157.2 L426.4,308.3" fill="none" stroke="#b45309" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#b45309"/>
+<circle cx="249.2" cy="157.2" r="3" fill="#b45309"/>
+<circle cx="426.4" cy="308.3" r="3" fill="#b45309"/>
+<line x1="527" y1="324" x2="543" y2="324" stroke="#b45309" stroke-width="2.5"/>
+<text x="549" y="328" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S2:adafactor</text>
+<path d="M72.0,64.8 L249.2,214.9 L426.4,248.1" fill="none" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#15803d"/>
+<circle cx="249.2" cy="214.9" r="3" fill="#15803d"/>
+<circle cx="426.4" cy="248.1" r="3" fill="#15803d"/>
+<line x1="527" y1="342" x2="543" y2="342" stroke="#15803d" stroke-width="2.5"/>
+<text x="549" y="346" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S2:lomo</text>
+</svg></div>
+<div class="fig-box"><h3>02_1b_loss_vs_time.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">2. Pythia-1B (1.012B) FineWeb-Edu Val Loss vs Wall Time</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">7.92</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.00</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.76</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.78</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">9.60</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">17.6</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">10.4</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">26.3</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">11.3</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">35.1</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Elapsed Wall Time (s)</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Validation Cross-Entropy Loss</text>
+<path d="M72.0,64.8 L99.6,251.8 L127.4,311.2" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#2563eb"/>
+<circle cx="99.6" cy="251.8" r="3" fill="#2563eb"/>
+<circle cx="127.4" cy="311.2" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_anneal</text>
+<path d="M72.0,64.8 L105.7,284.8 L138.7,319.9" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#059669"/>
+<circle cx="105.7" cy="284.8" r="3" fill="#059669"/>
+<circle cx="138.7" cy="319.9" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_adamw_ann</text>
+<path d="M72.0,64.8 L112.8,273.4 L153.8,325.2" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#dc2626"/>
+<circle cx="112.8" cy="273.4" r="3" fill="#dc2626"/>
+<circle cx="153.8" cy="325.2" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_apollo_an</text>
+<path d="M72.0,64.8 L110.9,251.9 L149.1,311.2" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#7c3aed"/>
+<circle cx="110.9" cy="251.9" r="3" fill="#7c3aed"/>
+<circle cx="149.1" cy="311.2" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp16_act8_anne</text>
+<path d="M72.0,64.8 L101.8,252.5 L130.9,311.5" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#d97706"/>
+<circle cx="101.8" cy="252.5" r="3" fill="#d97706"/>
+<circle cx="130.9" cy="311.5" r="3" fill="#d97706"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_anneal</text>
+<path d="M72.0,64.8 L127.6,263.0 L183.3,312.0" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0891b2"/>
+<circle cx="127.6" cy="263.0" r="3" fill="#0891b2"/>
+<circle cx="183.3" cy="312.0" r="3" fill="#0891b2"/>
+<line x1="527" y1="144" x2="543" y2="144" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="148" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_ema_anneal</text>
+<path d="M72.0,64.8 L107.3,261.2 L142.2,302.6" fill="none" stroke="#db2777" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#db2777"/>
+<circle cx="107.3" cy="261.2" r="3" fill="#db2777"/>
+<circle cx="142.2" cy="302.6" r="3" fill="#db2777"/>
+<line x1="527" y1="162" x2="543" y2="162" stroke="#db2777" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="166" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_adamw_anne</text>
+<path d="M72.0,64.8 L116.5,275.1 L160.7,323.9" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#4b5563"/>
+<circle cx="116.5" cy="275.1" r="3" fill="#4b5563"/>
+<circle cx="160.7" cy="323.9" r="3" fill="#4b5563"/>
+<line x1="527" y1="180" x2="543" y2="180" stroke="#4b5563" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="184" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_4pillar_fp8_apollo_ann</text>
+<path d="M72.0,64.8 L104.9,276.4 L137.7,308.1" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0d9488"/>
+<circle cx="104.9" cy="276.4" r="3" fill="#0d9488"/>
+<circle cx="137.7" cy="308.1" r="3" fill="#0d9488"/>
+<line x1="527" y1="198" x2="543" y2="198" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="202" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_streaming_fp8_anneal</text>
+<path d="M72.0,64.8 L205.0,240.1 L337.9,266.8" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#ea580c"/>
+<circle cx="205.0" cy="240.1" r="3" fill="#ea580c"/>
+<circle cx="337.9" cy="266.8" r="3" fill="#ea580c"/>
+<line x1="527" y1="216" x2="543" y2="216" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="220" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:sr_ulp_sdfa_subspace_fp8_anne</text>
+<path d="M72.0,64.8 L115.2,249.9 L157.7,293.3" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#4f46e5"/>
+<circle cx="115.2" cy="249.9" r="3" fill="#4f46e5"/>
+<circle cx="157.7" cy="293.3" r="3" fill="#4f46e5"/>
+<line x1="527" y1="234" x2="543" y2="234" stroke="#4f46e5" stroke-width="2.5"/>
+<text x="549" y="238" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:bp_adamw_fp16</text>
+<path d="M72.0,64.8 L165.7,278.6 L259.0,319.4" fill="none" stroke="#65a30d" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#65a30d"/>
+<circle cx="165.7" cy="278.6" r="3" fill="#65a30d"/>
+<circle cx="259.0" cy="319.4" r="3" fill="#65a30d"/>
+<line x1="527" y1="252" x2="543" y2="252" stroke="#65a30d" stroke-width="2.5"/>
+<text x="549" y="256" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:bp_adamw_fp16_wide_mom</text>
+<path d="M72.0,64.8 L293.6,248.8 L515.0,292.2" fill="none" stroke="#9333ea" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#9333ea"/>
+<circle cx="293.6" cy="248.8" r="3" fill="#9333ea"/>
+<circle cx="515.0" cy="292.2" r="3" fill="#9333ea"/>
+<line x1="527" y1="270" x2="543" y2="270" stroke="#9333ea" stroke-width="2.5"/>
+<text x="549" y="274" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:eco_fp8</text>
+<path d="M72.0,64.8 L149.7,269.2 L227.3,320.2" fill="none" stroke="#be123c" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#be123c"/>
+<circle cx="149.7" cy="269.2" r="3" fill="#be123c"/>
+<circle cx="227.3" cy="320.2" r="3" fill="#be123c"/>
+<line x1="527" y1="288" x2="543" y2="288" stroke="#be123c" stroke-width="2.5"/>
+<text x="549" y="292" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:apollo_fp16</text>
+<path d="M72.0,64.8 L122.7,265.2 L173.2,320.9" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0284c7"/>
+<circle cx="122.7" cy="265.2" r="3" fill="#0284c7"/>
+<circle cx="173.2" cy="320.9" r="3" fill="#0284c7"/>
+<line x1="527" y1="306" x2="543" y2="306" stroke="#0284c7" stroke-width="2.5"/>
+<text x="549" y="310" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S3:lowrank_all2d_fp16</text>
+<path d="M72.0,64.8 L133.2,157.2 L194.0,308.3" fill="none" stroke="#b45309" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#b45309"/>
+<circle cx="133.2" cy="157.2" r="3" fill="#b45309"/>
+<circle cx="194.0" cy="308.3" r="3" fill="#b45309"/>
+<line x1="527" y1="324" x2="543" y2="324" stroke="#b45309" stroke-width="2.5"/>
+<text x="549" y="328" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S2:adafactor</text>
+<path d="M72.0,64.8 L95.3,214.9 L117.9,248.1" fill="none" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#15803d"/>
+<circle cx="95.3" cy="214.9" r="3" fill="#15803d"/>
+<circle cx="117.9" cy="248.1" r="3" fill="#15803d"/>
+<line x1="527" y1="342" x2="543" y2="342" stroke="#15803d" stroke-width="2.5"/>
+<text x="549" y="346" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">S2:lomo</text>
+</svg></div>
+<div class="fig-box"><h3>03_1b_memory_breakdown.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="404.0" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">3. Pythia-1B (B=4, T=256) Peak MPS Memory Breakdown (MB)</text>
+<line x1="72" y1="275.0" x2="736" y2="275.0" stroke="#f3f4f6"/>
+<text x="64" y="279.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0</text>
+<line x1="72" y1="218.2" x2="736" y2="218.2" stroke="#f3f4f6"/>
+<text x="64" y="222.2" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">2779</text>
+<line x1="72" y1="161.5" x2="736" y2="161.5" stroke="#f3f4f6"/>
+<text x="64" y="165.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">5558</text>
+<line x1="72" y1="104.8" x2="736" y2="104.8" stroke="#f3f4f6"/>
+<text x="64" y="108.8" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8336</text>
+<line x1="72" y1="48.0" x2="736" y2="48.0" stroke="#f3f4f6"/>
+<text x="64" y="52.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">11115</text>
+<rect x="72" y="48" width="664" height="227" fill="none" stroke="#9ca3af"/>
+<text x="16" y="161.5" text-anchor="middle" transform="rotate(-90 16 161.5)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">MPS Memory (MB)</text>
+<rect x="87.2" y="235.6" width="64.5" height="39.4" fill="#2563eb"/>
+<rect x="87.2" y="156.8" width="64.5" height="78.8" fill="#dc2626"/>
+<rect x="87.2" y="117.4" width="64.5" height="39.4" fill="#d97706"/>
+<rect x="87.2" y="92.2" width="64.5" height="25.1" fill="#059669"/>
+<rect x="87.2" y="77.6" width="64.5" height="14.6" fill="#6b7280"/>
+<text x="119.4" y="73.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">9665</text>
+<text x="119.4" y="287" text-anchor="end" transform="rotate(-35 119.4 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">BP:AdamW</text>
+<rect x="182.0" y="235.6" width="64.5" height="39.4" fill="#2563eb"/>
+<rect x="182.0" y="201.5" width="64.5" height="34.1" fill="#dc2626"/>
+<rect x="182.0" y="162.0" width="64.5" height="39.4" fill="#d97706"/>
+<rect x="182.0" y="136.9" width="64.5" height="25.1" fill="#059669"/>
+<rect x="182.0" y="136.9" width="64.5" height="0.5" fill="#6b7280"/>
+<text x="214.3" y="132.9" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">6760</text>
+<text x="214.3" y="287" text-anchor="end" transform="rotate(-35 214.3 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">APOLLO (Canonical)</text>
+<rect x="276.9" y="255.3" width="64.5" height="19.7" fill="#2563eb"/>
+<rect x="276.9" y="176.5" width="64.5" height="78.8" fill="#dc2626"/>
+<rect x="276.9" y="176.5" width="64.5" height="0.5" fill="#d97706"/>
+<rect x="276.9" y="151.4" width="64.5" height="25.1" fill="#059669"/>
+<rect x="276.9" y="128.2" width="64.5" height="23.2" fill="#6b7280"/>
+<text x="309.1" y="124.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">7189</text>
+<text x="309.1" y="287" text-anchor="end" transform="rotate(-35 309.1 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">ECO-FP8</text>
+<rect x="371.7" y="235.6" width="64.5" height="39.4" fill="#2563eb"/>
+<rect x="371.7" y="235.6" width="64.5" height="0.5" fill="#dc2626"/>
+<rect x="371.7" y="235.6" width="64.5" height="0.5" fill="#d97706"/>
+<rect x="371.7" y="225.7" width="64.5" height="9.9" fill="#059669"/>
+<rect x="371.7" y="203.6" width="64.5" height="22.1" fill="#6b7280"/>
+<text x="404.0" y="199.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">3497</text>
+<text x="404.0" y="287" text-anchor="end" transform="rotate(-35 404.0 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">4P-FP16</text>
+<rect x="466.6" y="235.6" width="64.5" height="39.4" fill="#2563eb"/>
+<rect x="466.6" y="235.6" width="64.5" height="0.5" fill="#dc2626"/>
+<rect x="466.6" y="235.6" width="64.5" height="0.5" fill="#d97706"/>
+<rect x="466.6" y="230.3" width="64.5" height="5.3" fill="#059669"/>
+<rect x="466.6" y="208.2" width="64.5" height="22.1" fill="#6b7280"/>
+<text x="498.9" y="204.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">3271</text>
+<text x="498.9" y="287" text-anchor="end" transform="rotate(-35 498.9 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">4P-FP16+Act8</text>
+<rect x="561.5" y="255.3" width="64.5" height="19.7" fill="#2563eb"/>
+<rect x="561.5" y="255.3" width="64.5" height="0.5" fill="#dc2626"/>
+<rect x="561.5" y="255.3" width="64.5" height="0.5" fill="#d97706"/>
+<rect x="561.5" y="250.0" width="64.5" height="5.3" fill="#059669"/>
+<rect x="561.5" y="222.9" width="64.5" height="27.2" fill="#6b7280"/>
+<text x="593.7" y="218.9" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">2554</text>
+<text x="593.7" y="287" text-anchor="end" transform="rotate(-35 593.7 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">4P-FP8</text>
+<rect x="656.3" y="255.3" width="64.5" height="19.7" fill="#2563eb"/>
+<rect x="656.3" y="255.3" width="64.5" height="0.5" fill="#dc2626"/>
+<rect x="656.3" y="255.3" width="64.5" height="0.5" fill="#d97706"/>
+<rect x="656.3" y="254.9" width="64.5" height="0.5" fill="#059669"/>
+<rect x="656.3" y="240.8" width="64.5" height="14.1" fill="#6b7280"/>
+<text x="688.6" y="236.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">1673</text>
+<text x="688.6" y="287" text-anchor="end" transform="rotate(-35 688.6 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Stream-FP8</text>
+<rect x="82" y="31" width="10" height="10" fill="#2563eb"/>
+<text x="96" y="40" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Weights</text>
+<rect x="207" y="31" width="10" height="10" fill="#dc2626"/>
+<text x="221" y="40" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">OptState</text>
+<rect x="332" y="31" width="10" height="10" fill="#d97706"/>
+<text x="346" y="40" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Grad</text>
+<rect x="457" y="31" width="10" height="10" fill="#059669"/>
+<text x="471" y="40" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">ActCache</text>
+<rect x="582" y="31" width="10" height="10" fill="#6b7280"/>
+<text x="596" y="40" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Workspace</text>
+</svg></div>
+<div class="fig-box"><h3>04_1b_seq_len_scaling.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">4. Pythia-1B Activation Cache Memory vs Context Length (T=128..2048)</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">-44.3</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">128.0</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">132.6</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">160.0</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">309.6</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">192.0</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">486.6</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">224.0</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">663.5</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">256.0</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Sequence Length T</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Physical Activation Cache (MB)</text>
+<path d="M72.0,196.0 L515.0,64.8" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="72.0" cy="196.0" r="3" fill="#2563eb"/>
+<circle cx="515.0" cy="64.8" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">BP:AdamW</text>
+<path d="M72.0,275.5 L515.0,223.8" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="275.5" r="3" fill="#059669"/>
+<circle cx="515.0" cy="223.8" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16</text>
+<path d="M72.0,299.6 L515.0,272.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="299.6" r="3" fill="#dc2626"/>
+<circle cx="515.0" cy="272.0" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8</text>
+<path d="M72.0,325.2 L515.0,323.3" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="325.2" r="3" fill="#7c3aed"/>
+<circle cx="515.0" cy="323.3" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">Stream-FP8</text>
+</svg></div>
+<div class="fig-box"><h3>05_model_size_scaling_law.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">5. FineWeb-Edu Scaling Law Across Model Size (70M -&gt; 1.01B)</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">7.90</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">70.43M</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.13</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">137.11M</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.36</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">266.94M</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.59</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">519.70M</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.82</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.0B</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Parameters N (log scale)</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Final Validation Loss (102K tok)</text>
+<path d="M72.0,116.9 L210.8,222.3 L362.9,266.6 L515.0,265.4" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="116.9" r="3" fill="#2563eb"/>
+<circle cx="210.8" cy="222.3" r="3" fill="#2563eb"/>
+<circle cx="362.9" cy="266.6" r="3" fill="#2563eb"/>
+<circle cx="515.0" cy="265.4" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+AdamW</text>
+<path d="M72.0,64.8 L210.8,238.3 L362.9,301.8 L515.0,325.2" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#059669"/>
+<circle cx="210.8" cy="238.3" r="3" fill="#059669"/>
+<circle cx="362.9" cy="301.8" r="3" fill="#059669"/>
+<circle cx="515.0" cy="325.2" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO(r32)</text>
+<path d="M72.0,276.4 L210.8,240.0 L362.9,240.5 L515.0,246.3" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="276.4" r="3" fill="#dc2626"/>
+<circle cx="210.8" cy="240.0" r="3" fill="#dc2626"/>
+<circle cx="362.9" cy="240.5" r="3" fill="#dc2626"/>
+<circle cx="515.0" cy="246.3" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16</text>
+<path d="M72.0,275.1 L210.8,239.4 L362.9,238.9 L515.0,246.5" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="275.1" r="3" fill="#7c3aed"/>
+<circle cx="210.8" cy="239.4" r="3" fill="#7c3aed"/>
+<circle cx="362.9" cy="238.9" r="3" fill="#7c3aed"/>
+<circle cx="515.0" cy="246.5" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8</text>
+<path d="M72.0,256.6 L210.8,248.6 L362.9,225.7 L515.0,202.6" fill="none" stroke="#d97706" stroke-width="2.2"/>
+<circle cx="72.0" cy="256.6" r="3" fill="#d97706"/>
+<circle cx="210.8" cy="248.6" r="3" fill="#d97706"/>
+<circle cx="362.9" cy="225.7" r="3" fill="#d97706"/>
+<circle cx="515.0" cy="202.6" r="3" fill="#d97706"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">BP:AdamW</text>
+</svg></div>
+<div class="fig-box"><h3>06_1b_layerwise_alignment.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">6. Pythia-1B Layerwise Gradient Alignment vs Exact BP (65 Linear Layers)</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">-0.11</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.00</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.19</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">16.0</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.49</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">32.0</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.78</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">48.0</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.08</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">64.0</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Linear Layer Index (0=L0.qkv .. 64=lm_head)</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Cosine Similarity vs -g_BP</text>
+<path d="M72.0,68.3 L78.9,68.1 L85.8,78.1 L92.8,71.0 L99.7,67.2 L106.6,67.3 L113.5,73.4 L120.5,69.1 L127.4,67.0 L134.3,66.9 L141.2,71.6 L148.1,68.1 L155.1,66.6 L162.0,66.6 L168.9,70.5 L175.8,67.4 L182.8,66.3 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.4 L231.2,66.7 L238.1,65.9 L245.0,65.9 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.7 L279.7,68.6 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.3 L314.3,65.9 L321.2,65.4 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.3 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.2 L390.4,67.8 L397.3,65.3 L404.2,65.1 L411.2,65.1 L418.1,67.6 L425.0,65.2 L431.9,65.0 L438.9,65.0 L445.8,67.5 L452.7,65.1 L459.6,64.9 L466.5,64.9 L473.5,67.4 L480.4,65.0 L487.3,64.8 L494.2,64.8 L501.2,67.2 L508.1,64.8 L515.0,64.8" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+AdamW (pre)</text>
+<path d="M72.0,166.7 L78.9,132.3 L85.8,123.7 L92.8,124.5 L99.7,181.0 L106.6,142.8 L113.5,126.1 L120.5,137.6 L127.4,181.1 L134.3,144.2 L141.2,129.2 L148.1,143.2 L155.1,180.9 L162.0,146.4 L168.9,132.4 L175.8,146.9 L182.8,180.0 L189.7,145.5 L196.6,133.5 L203.5,148.4 L210.4,176.8 L217.4,147.2 L224.3,133.2 L231.2,150.2 L238.1,174.5 L245.0,147.4 L252.0,132.8 L258.9,151.3 L265.8,174.2 L272.7,146.3 L279.7,134.7 L286.6,151.8 L293.5,172.3 L300.4,146.6 L307.3,135.9 L314.3,152.9 L321.2,170.2 L328.1,145.8 L335.0,134.9 L342.0,153.6 L348.9,169.6 L355.8,145.4 L362.7,136.5 L369.6,153.3 L376.6,169.4 L383.5,145.6 L390.4,135.4 L397.3,153.4 L404.2,167.1 L411.2,146.6 L418.1,135.7 L425.0,154.2 L431.9,168.1 L438.9,146.9 L445.8,135.8 L452.7,154.2 L459.6,166.7 L466.5,146.9 L473.5,135.8 L480.4,153.0 L487.3,165.9 L494.2,146.6 L501.2,135.8 L508.1,154.2 L515.0,292.7" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+AdamW (post)</text>
+<path d="M72.0,68.3 L78.9,68.1 L85.8,78.1 L92.8,71.0 L99.7,67.2 L106.6,67.3 L113.5,73.4 L120.5,69.1 L127.4,67.0 L134.3,66.9 L141.2,71.6 L148.1,68.1 L155.1,66.6 L162.0,66.6 L168.9,70.5 L175.8,67.4 L182.8,66.3 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.4 L231.2,66.7 L238.1,65.9 L245.0,65.9 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.7 L279.7,68.6 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.3 L314.3,65.9 L321.2,65.4 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.3 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.2 L390.4,67.8 L397.3,65.3 L404.2,65.1 L411.2,65.1 L418.1,67.6 L425.0,65.2 L431.9,65.0 L438.9,65.0 L445.8,67.5 L452.7,65.1 L459.6,64.9 L466.5,64.9 L473.5,67.4 L480.4,65.0 L487.3,64.8 L494.2,64.8 L501.2,67.2 L508.1,64.8 L515.0,64.8" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+APOLLO (pre)</text>
+<path d="M72.0,145.4 L78.9,88.3 L85.8,83.5 L92.8,77.4 L99.7,172.4 L106.6,104.0 L113.5,87.6 L120.5,97.1 L127.4,171.8 L134.3,100.5 L141.2,93.9 L148.1,98.5 L155.1,155.8 L162.0,101.3 L168.9,92.3 L175.8,110.6 L182.8,180.1 L189.7,101.9 L196.6,97.9 L203.5,109.8 L210.4,166.7 L217.4,107.6 L224.3,98.7 L231.2,109.3 L238.1,142.7 L245.0,108.7 L252.0,106.3 L258.9,122.4 L265.8,170.2 L272.7,105.2 L279.7,101.0 L286.6,109.7 L293.5,149.5 L300.4,108.6 L307.3,101.0 L314.3,121.7 L321.2,168.5 L328.1,104.8 L335.0,101.7 L342.0,118.2 L348.9,162.9 L355.8,102.0 L362.7,109.2 L369.6,116.0 L376.6,157.5 L383.5,100.4 L390.4,106.9 L397.3,117.4 L404.2,156.9 L411.2,111.3 L418.1,113.6 L425.0,117.7 L431.9,149.8 L438.9,105.6 L445.8,109.9 L452.7,115.4 L459.6,159.6 L466.5,104.1 L473.5,104.0 L480.4,111.7 L487.3,158.5 L494.2,107.9 L501.2,109.3 L508.1,113.7 L515.0,280.7" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+APOLLO (post)</text>
+<path d="M72.0,68.4 L78.9,68.2 L85.8,78.2 L92.8,71.1 L99.7,67.3 L106.6,67.4 L113.5,73.6 L120.5,69.2 L127.4,67.0 L134.3,66.9 L141.2,71.7 L148.1,68.2 L155.1,66.5 L162.0,66.6 L168.9,70.6 L175.8,67.5 L182.8,66.2 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.5 L231.2,66.7 L238.1,65.9 L245.0,66.0 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.8 L279.7,68.7 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.4 L314.3,65.9 L321.2,65.5 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.4 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.3 L390.4,67.9 L397.3,65.4 L404.2,65.1 L411.2,65.1 L418.1,67.7 L425.0,65.3 L431.9,65.0 L438.9,65.1 L445.8,67.6 L452.7,65.1 L459.6,64.9 L466.5,65.0 L473.5,67.5 L480.4,65.0 L487.3,64.8 L494.2,64.9 L501.2,67.3 L508.1,64.9 L515.0,64.9" fill="none" stroke="#d97706" stroke-width="2.2"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+AdamW (pre)</text>
+<path d="M72.0,273.1 L78.9,192.2 L85.8,257.8 L92.8,187.0 L99.7,277.7 L106.6,199.5 L113.5,258.9 L120.5,195.9 L127.4,278.6 L134.3,200.3 L141.2,259.9 L148.1,199.8 L155.1,279.0 L162.0,202.2 L168.9,261.2 L175.8,202.7 L182.8,279.3 L189.7,201.5 L196.6,261.7 L203.5,203.7 L210.4,278.4 L217.4,202.7 L224.3,261.8 L231.2,205.0 L238.1,277.9 L245.0,202.8 L252.0,261.8 L258.9,205.3 L265.8,278.3 L272.7,202.3 L279.7,262.5 L286.6,206.2 L293.5,277.9 L300.4,202.6 L307.3,263.1 L314.3,207.2 L321.2,277.5 L328.1,202.1 L335.0,262.7 L342.0,207.3 L348.9,277.5 L355.8,201.8 L362.7,263.4 L369.6,207.4 L376.6,277.4 L383.5,201.8 L390.4,263.1 L397.3,207.5 L404.2,277.3 L411.2,202.5 L418.1,263.3 L425.0,207.9 L431.9,277.5 L438.9,202.7 L445.8,263.5 L452.7,207.9 L459.6,277.2 L466.5,203.0 L473.5,263.5 L480.4,207.1 L487.3,277.1 L494.2,202.7 L501.2,263.5 L508.1,208.2 L515.0,312.0" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="144" x2="543" y2="144" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="148" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+AdamW (post)</text>
+<path d="M72.0,68.4 L78.9,68.2 L85.8,78.2 L92.8,71.1 L99.7,67.3 L106.6,67.4 L113.5,73.6 L120.5,69.2 L127.4,67.0 L134.3,66.9 L141.2,71.7 L148.1,68.2 L155.1,66.5 L162.0,66.6 L168.9,70.6 L175.8,67.5 L182.8,66.2 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.5 L231.2,66.7 L238.1,65.9 L245.0,66.0 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.8 L279.7,68.7 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.4 L314.3,65.9 L321.2,65.5 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.4 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.3 L390.4,67.9 L397.3,65.4 L404.2,65.1 L411.2,65.1 L418.1,67.7 L425.0,65.3 L431.9,65.0 L438.9,65.1 L445.8,67.6 L452.7,65.1 L459.6,64.9 L466.5,65.0 L473.5,67.5 L480.4,65.0 L487.3,64.8 L494.2,64.9 L501.2,67.3 L508.1,64.9 L515.0,64.9" fill="none" stroke="#db2777" stroke-width="2.2"/>
+<line x1="527" y1="162" x2="543" y2="162" stroke="#db2777" stroke-width="2.5"/>
+<text x="549" y="166" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO(r32) (pre)</text>
+<path d="M72.0,275.1 L78.9,194.1 L85.8,258.4 L92.8,179.9 L99.7,283.2 L106.6,200.5 L113.5,260.2 L120.5,196.8 L127.4,283.4 L134.3,192.6 L141.2,262.2 L148.1,191.9 L155.1,278.1 L162.0,193.4 L168.9,259.7 L175.8,203.8 L182.8,287.1 L189.7,192.2 L196.6,262.2 L203.5,200.2 L210.4,282.2 L217.4,202.5 L224.3,262.7 L231.2,199.7 L238.1,273.7 L245.0,200.1 L252.0,267.9 L258.9,213.8 L265.8,283.8 L272.7,196.4 L279.7,262.3 L286.6,197.8 L293.5,277.0 L300.4,201.6 L307.3,262.9 L314.3,213.7 L321.2,285.1 L328.1,190.2 L335.0,262.9 L342.0,207.4 L348.9,283.4 L355.8,198.4 L362.7,267.6 L369.6,204.6 L376.6,281.0 L383.5,187.7 L390.4,266.2 L397.3,207.4 L404.2,280.7 L411.2,208.6 L418.1,270.1 L425.0,204.8 L431.9,278.8 L438.9,197.0 L445.8,268.8 L452.7,202.3 L459.6,282.7 L466.5,200.0 L473.5,263.5 L480.4,196.5 L487.3,282.7 L494.2,204.3 L501.2,267.4 L508.1,200.7 L515.0,303.9" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="180" x2="543" y2="180" stroke="#4b5563" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="184" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO(r32) (post)</text>
+<path d="M72.0,68.4 L78.9,68.2 L85.8,78.2 L92.8,71.1 L99.7,67.3 L106.6,67.4 L113.5,73.6 L120.5,69.2 L127.4,67.0 L134.3,66.9 L141.2,71.7 L148.1,68.2 L155.1,66.5 L162.0,66.6 L168.9,70.6 L175.8,67.5 L182.8,66.2 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.5 L231.2,66.7 L238.1,65.9 L245.0,66.0 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.8 L279.7,68.7 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.4 L314.3,65.9 L321.2,65.5 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.4 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.3 L390.4,67.9 L397.3,65.4 L404.2,65.1 L411.2,65.1 L418.1,67.7 L425.0,65.3 L431.9,65.0 L438.9,65.1 L445.8,67.6 L452.7,65.1 L459.6,64.9 L466.5,65.0 L473.5,67.5 L480.4,65.0 L487.3,64.8 L494.2,64.9 L501.2,67.3 L508.1,64.9 L515.0,64.9" fill="none" stroke="#0d9488" stroke-width="2.2"/>
+<line x1="527" y1="198" x2="543" y2="198" stroke="#0d9488" stroke-width="2.5"/>
+<text x="549" y="202" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+EMA (pre)</text>
+<path d="M72.0,143.6 L78.9,94.6 L85.8,126.1 L92.8,102.8 L99.7,138.1 L106.6,105.3 L113.5,135.3 L120.5,104.4 L127.4,137.1 L134.3,108.8 L141.2,142.0 L148.1,105.7 L155.1,137.1 L162.0,109.9 L168.9,146.6 L175.8,106.9 L182.8,137.8 L189.7,110.6 L196.6,150.7 L203.5,107.2 L210.4,140.8 L217.4,111.6 L224.3,155.8 L231.2,108.2 L238.1,141.2 L245.0,111.6 L252.0,159.3 L258.9,108.1 L265.8,142.8 L272.7,110.6 L279.7,161.3 L286.6,108.0 L293.5,143.6 L300.4,111.7 L307.3,163.0 L314.3,108.7 L321.2,144.3 L328.1,111.0 L335.0,166.2 L342.0,108.8 L348.9,146.4 L355.8,110.9 L362.7,166.5 L369.6,108.8 L376.6,147.4 L383.5,110.4 L390.4,170.4 L397.3,109.0 L404.2,151.2 L411.2,110.3 L418.1,172.0 L425.0,109.2 L431.9,150.9 L438.9,110.4 L445.8,174.4 L452.7,109.1 L459.6,151.6 L466.5,108.9 L473.5,175.6 L480.4,108.7 L487.3,154.2 L494.2,108.6 L501.2,177.1 L508.1,108.4 L515.0,241.9" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="216" x2="543" y2="216" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="220" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+EMA (post)</text>
+<path d="M72.0,68.3 L78.9,68.1 L85.8,78.1 L92.8,71.0 L99.7,67.2 L106.6,67.3 L113.5,73.4 L120.5,69.1 L127.4,67.0 L134.3,66.9 L141.2,71.6 L148.1,68.1 L155.1,66.6 L162.0,66.6 L168.9,70.5 L175.8,67.4 L182.8,66.3 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.4 L231.2,66.7 L238.1,65.9 L245.0,66.0 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.7 L279.7,68.6 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.3 L314.3,65.9 L321.2,65.4 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.3 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.2 L390.4,67.8 L397.3,65.3 L404.2,65.1 L411.2,65.1 L418.1,67.6 L425.0,65.2 L431.9,65.0 L438.9,65.0 L445.8,67.5 L452.7,65.1 L459.6,64.9 L466.5,64.9 L473.5,67.4 L480.4,65.0 L487.3,64.8 L494.2,64.8 L501.2,67.2 L508.1,64.8 L515.0,64.8" fill="none" stroke="#4f46e5" stroke-width="2.2"/>
+<line x1="527" y1="234" x2="543" y2="234" stroke="#4f46e5" stroke-width="2.5"/>
+<text x="549" y="238" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16 (pre)</text>
+<path d="M72.0,70.6 L78.9,89.0 L85.8,78.5 L92.8,82.4 L99.7,72.9 L106.6,99.4 L113.5,74.9 L120.5,84.9 L127.4,71.8 L134.3,102.5 L141.2,73.4 L148.1,86.8 L155.1,70.9 L162.0,102.9 L168.9,72.4 L175.8,88.1 L182.8,70.2 L189.7,103.1 L196.6,71.9 L203.5,88.6 L210.4,69.2 L217.4,103.6 L224.3,71.1 L231.2,89.8 L238.1,68.5 L245.0,103.1 L252.0,70.5 L258.9,89.7 L265.8,68.3 L272.7,101.3 L279.7,70.0 L286.6,89.5 L293.5,67.9 L300.4,101.8 L307.3,69.8 L314.3,90.5 L321.2,67.4 L328.1,100.5 L335.0,69.4 L342.0,90.6 L348.9,67.1 L355.8,100.4 L362.7,69.0 L369.6,90.5 L376.6,67.1 L383.5,99.7 L390.4,68.8 L397.3,90.8 L404.2,66.5 L411.2,99.4 L418.1,68.6 L425.0,91.2 L431.9,66.5 L438.9,99.2 L445.8,68.5 L452.7,91.1 L459.6,66.6 L466.5,97.5 L473.5,68.3 L480.4,90.5 L487.3,66.0 L494.2,97.0 L501.2,68.2 L508.1,90.2 L515.0,133.5" fill="none" stroke="#65a30d" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="252" x2="543" y2="252" stroke="#65a30d" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="256" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16 (post)</text>
+<path d="M72.0,68.4 L78.9,68.2 L85.8,78.2 L92.8,71.1 L99.7,67.3 L106.6,67.4 L113.5,73.6 L120.5,69.2 L127.4,67.0 L134.3,66.9 L141.2,71.7 L148.1,68.2 L155.1,66.5 L162.0,66.6 L168.9,70.6 L175.8,67.5 L182.8,66.2 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.5 L231.2,66.7 L238.1,65.9 L245.0,66.0 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.8 L279.7,68.7 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.4 L314.3,65.9 L321.2,65.5 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.4 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.3 L390.4,67.9 L397.3,65.4 L404.2,65.1 L411.2,65.1 L418.1,67.7 L425.0,65.3 L431.9,65.0 L438.9,65.1 L445.8,67.6 L452.7,65.1 L459.6,64.9 L466.5,65.0 L473.5,67.5 L480.4,65.0 L487.3,64.8 L494.2,64.9 L501.2,67.3 L508.1,64.9 L515.0,64.9" fill="none" stroke="#9333ea" stroke-width="2.2"/>
+<line x1="527" y1="270" x2="543" y2="270" stroke="#9333ea" stroke-width="2.5"/>
+<text x="549" y="274" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8 (pre)</text>
+<path d="M72.0,157.5 L78.9,94.4 L85.8,138.8 L92.8,102.8 L99.7,149.5 L106.6,104.8 L113.5,146.6 L120.5,104.4 L127.4,149.4 L134.3,107.8 L141.2,152.7 L148.1,105.7 L155.1,149.6 L162.0,108.4 L168.9,157.0 L175.8,106.9 L182.8,150.5 L189.7,108.6 L196.6,160.9 L203.5,107.2 L210.4,154.2 L217.4,109.1 L224.3,165.2 L231.2,108.2 L238.1,154.7 L245.0,108.5 L252.0,168.2 L258.9,108.1 L265.8,156.0 L272.7,107.1 L279.7,169.9 L286.6,108.0 L293.5,156.5 L300.4,107.7 L307.3,171.6 L314.3,108.7 L321.2,157.5 L328.1,106.6 L335.0,174.3 L342.0,108.8 L348.9,159.2 L355.8,106.5 L362.7,174.7 L369.6,108.8 L376.6,160.3 L383.5,105.8 L390.4,177.9 L397.3,109.0 L404.2,163.4 L411.2,105.3 L418.1,179.1 L425.0,109.2 L431.9,163.0 L438.9,105.3 L445.8,181.2 L452.7,109.1 L459.6,163.3 L466.5,103.7 L473.5,182.2 L480.4,108.7 L487.3,165.8 L494.2,103.3 L501.2,183.4 L508.1,108.4 L515.0,241.9" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="288" x2="543" y2="288" stroke="#be123c" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="292" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8 (post)</text>
+<path d="M72.0,68.4 L78.9,68.2 L85.8,78.2 L92.8,71.1 L99.7,67.3 L106.6,67.4 L113.5,73.6 L120.5,69.2 L127.4,67.0 L134.3,66.9 L141.2,71.7 L148.1,68.2 L155.1,66.5 L162.0,66.6 L168.9,70.6 L175.8,67.5 L182.8,66.2 L189.7,66.3 L196.6,69.8 L203.5,67.0 L210.4,66.2 L217.4,66.1 L224.3,69.5 L231.2,66.7 L238.1,65.9 L245.0,66.0 L252.0,69.2 L258.9,66.4 L265.8,65.7 L272.7,65.8 L279.7,68.7 L286.6,66.1 L293.5,65.6 L300.4,65.6 L307.3,68.4 L314.3,65.9 L321.2,65.5 L328.1,65.5 L335.0,68.2 L342.0,65.7 L348.9,65.3 L355.8,65.4 L362.7,67.9 L369.6,65.5 L376.6,65.2 L383.5,65.3 L390.4,67.9 L397.3,65.4 L404.2,65.1 L411.2,65.1 L418.1,67.7 L425.0,65.3 L431.9,65.0 L438.9,65.1 L445.8,67.6 L452.7,65.1 L459.6,64.9 L466.5,65.0 L473.5,67.5 L480.4,65.0 L487.3,64.8 L494.2,64.9 L501.2,67.3 L508.1,64.9 L515.0,64.9" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+<line x1="527" y1="306" x2="543" y2="306" stroke="#0284c7" stroke-width="2.5"/>
+<text x="549" y="310" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">Stream-FP8 (pre)</text>
+<path d="M72.0,316.4 L78.9,322.1 L85.8,317.6 L92.8,319.6 L99.7,317.8 L106.6,318.2 L113.5,321.0 L120.5,318.7 L127.4,316.4 L134.3,319.5 L141.2,315.1 L148.1,317.6 L155.1,317.4 L162.0,320.4 L168.9,318.6 L175.8,319.3 L182.8,321.8 L189.7,317.4 L196.6,321.0 L203.5,317.8 L210.4,313.0 L217.4,310.4 L224.3,313.9 L231.2,313.6 L238.1,320.0 L245.0,318.4 L252.0,316.7 L258.9,318.5 L265.8,311.6 L272.7,311.6 L279.7,311.2 L286.6,311.9 L293.5,321.3 L300.4,318.8 L307.3,318.0 L314.3,318.6 L321.2,319.5 L328.1,319.7 L335.0,317.6 L342.0,318.6 L348.9,324.9 L355.8,321.5 L362.7,318.5 L369.6,321.4 L376.6,316.5 L383.5,315.4 L390.4,314.9 L397.3,316.1 L404.2,321.6 L411.2,315.3 L418.1,315.6 L425.0,316.3 L431.9,312.9 L438.9,313.2 L445.8,312.5 L452.7,313.8 L459.6,316.6 L466.5,315.4 L473.5,314.3 L480.4,315.6 L487.3,165.8 L494.2,103.3 L501.2,183.5 L508.1,108.4 L515.0,242.0" fill="none" stroke="#b45309" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="324" x2="543" y2="324" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="328" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">Stream-FP8 (post)</text>
+<path d="M72.0,318.2 L78.9,312.3 L85.8,317.4 L92.8,320.5 L99.7,317.3 L106.6,308.3 L113.5,317.9 L120.5,321.4 L127.4,313.2 L134.3,322.9 L141.2,320.1 L148.1,318.4 L155.1,318.3 L162.0,312.5 L168.9,319.5 L175.8,318.5 L182.8,318.5 L189.7,322.1 L196.6,316.5 L203.5,318.5 L210.4,314.7 L217.4,313.6 L224.3,322.1 L231.2,317.7 L238.1,317.2 L245.0,320.0 L252.0,320.4 L258.9,317.8 L265.8,320.3 L272.7,321.8 L279.7,316.7 L286.6,306.8 L293.5,317.6 L300.4,324.9 L307.3,315.6 L314.3,323.2 L321.2,318.9 L328.1,319.1 L335.0,316.0 L342.0,315.3 L348.9,320.3 L355.8,313.9 L362.7,316.9 L369.6,319.6 L376.6,316.1 L383.5,323.5 L390.4,316.9 L397.3,313.2 L404.2,322.7 L411.2,314.7 L418.1,324.7 L425.0,311.7 L431.9,317.3 L438.9,317.4 L445.8,320.4 L452.7,316.1 L459.6,318.0 L466.5,323.1 L473.5,315.1 L480.4,307.1 L487.3,320.6 L494.2,325.2 L501.2,314.1 L508.1,318.3 L515.0,64.9" fill="none" stroke="#15803d" stroke-width="2.2"/>
+<line x1="527" y1="342" x2="543" y2="342" stroke="#15803d" stroke-width="2.5"/>
+<text x="549" y="346" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">SDFA-FP8 (pre)</text>
+<path d="M72.0,317.9 L78.9,316.2 L85.8,318.0 L92.8,319.2 L99.7,317.8 L106.6,313.0 L113.5,318.0 L120.5,319.7 L127.4,316.7 L134.3,320.7 L141.2,318.4 L148.1,318.3 L155.1,318.2 L162.0,315.0 L168.9,318.3 L175.8,318.4 L182.8,318.2 L189.7,320.6 L196.6,317.7 L203.5,318.3 L210.4,317.2 L217.4,315.3 L224.3,318.9 L231.2,317.9 L238.1,318.0 L245.0,319.2 L252.0,318.7 L258.9,317.8 L265.8,318.8 L272.7,320.5 L279.7,317.7 L286.6,311.6 L293.5,317.9 L300.4,322.5 L307.3,317.5 L314.3,321.0 L321.2,318.3 L328.1,318.9 L335.0,317.7 L342.0,316.5 L348.9,318.8 L355.8,315.3 L362.7,317.9 L369.6,318.9 L376.6,317.4 L383.5,321.5 L390.4,317.7 L397.3,315.3 L404.2,319.4 L411.2,315.7 L418.1,319.6 L425.0,314.3 L431.9,317.9 L438.9,317.8 L445.8,318.6 L452.7,317.0 L459.6,318.1 L466.5,321.3 L473.5,317.4 L480.4,311.7 L487.3,318.7 L494.2,322.8 L501.2,317.1 L508.1,318.2 L515.0,198.8" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-dasharray="6,3"/>
+<line x1="527" y1="360" x2="543" y2="360" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="364" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">SDFA-FP8 (post)</text>
+</svg></div>
+<div class="fig-box"><h3>07_1b_ablations.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="404.0" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">7. Pythia-1B Width, Init, Batch &amp; Channel-Adapt Ablations (65.5K tok)</text>
+<line x1="72" y1="275.0" x2="736" y2="275.0" stroke="#f3f4f6"/>
+<text x="64" y="279.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0</text>
+<line x1="72" y1="218.2" x2="736" y2="218.2" stroke="#f3f4f6"/>
+<text x="64" y="222.2" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">2</text>
+<line x1="72" y1="161.5" x2="736" y2="161.5" stroke="#f3f4f6"/>
+<text x="64" y="165.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">5</text>
+<line x1="72" y1="104.8" x2="736" y2="104.8" stroke="#f3f4f6"/>
+<text x="64" y="108.8" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">7</text>
+<line x1="72" y1="48.0" x2="736" y2="48.0" stroke="#f3f4f6"/>
+<text x="64" y="52.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">10</text>
+<rect x="72" y="48" width="664" height="227" fill="none" stroke="#9ca3af"/>
+<text x="16" y="161.5" text-anchor="middle" transform="rotate(-90 16 161.5)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Validation Loss (lower = better)</text>
+<rect x="81.7" y="81.3" width="41.0" height="193.7" fill="#059669"/>
+<text x="102.2" y="77.3" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.181</text>
+<text x="102.2" y="287" text-anchor="end" transform="rotate(-35 102.2 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Init: Wang+FanIn</text>
+<rect x="142.0" y="81.6" width="41.0" height="193.4" fill="#dc2626"/>
+<text x="162.5" y="77.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.167</text>
+<text x="162.5" y="287" text-anchor="end" transform="rotate(-35 162.5 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Init: std=0.02</text>
+<rect x="202.4" y="81.3" width="41.0" height="193.7" fill="#0891b2"/>
+<text x="222.9" y="77.3" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.181</text>
+<text x="222.9" y="287" text-anchor="end" transform="rotate(-35 222.9 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">w_rms:0.35/sqrt(I)</text>
+<rect x="262.7" y="82.7" width="41.0" height="192.3" fill="#ea580c"/>
+<text x="283.3" y="78.7" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.122</text>
+<text x="283.3" y="287" text-anchor="end" transform="rotate(-35 283.3 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">w_rms:fixed 0.03</text>
+<rect x="323.1" y="79.5" width="41.0" height="195.5" fill="#2563eb"/>
+<text x="343.6" y="75.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.255</text>
+<text x="343.6" y="287" text-anchor="end" transform="rotate(-35 343.6 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">IsoTok B_1</text>
+<rect x="383.5" y="81.3" width="41.0" height="193.7" fill="#2563eb"/>
+<text x="404.0" y="77.3" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.181</text>
+<text x="404.0" y="287" text-anchor="end" transform="rotate(-35 404.0 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">IsoTok B_4</text>
+<rect x="443.8" y="77.6" width="41.0" height="197.4" fill="#2563eb"/>
+<text x="464.4" y="73.6" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.336</text>
+<text x="464.4" y="287" text-anchor="end" transform="rotate(-35 464.4 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">IsoTok B_8</text>
+<rect x="504.2" y="81.7" width="41.0" height="193.3" fill="#4b5563"/>
+<text x="524.7" y="77.7" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.165</text>
+<text x="524.7" y="287" text-anchor="end" transform="rotate(-35 524.7 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Ch:Col+Row(0B)</text>
+<rect x="564.6" y="81.5" width="41.0" height="193.5" fill="#0d9488"/>
+<text x="585.1" y="77.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.170</text>
+<text x="585.1" y="287" text-anchor="end" transform="rotate(-35 585.1 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Ch:RowEMA</text>
+<rect x="624.9" y="86.9" width="41.0" height="188.1" fill="#7c3aed"/>
+<text x="645.5" y="82.9" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">7.943</text>
+<text x="645.5" y="287" text-anchor="end" transform="rotate(-35 645.5 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Ch:SketchTrust-r16</text>
+<rect x="685.3" y="82.2" width="41.0" height="192.8" fill="#be123c"/>
+<text x="705.8" y="78.2" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#111827">8.143</text>
+<text x="705.8" y="287" text-anchor="end" transform="rotate(-35 705.8 287)" font-family="system-ui,sans-serif" font-size="9.5" fill="#374151">Ch:AdamW(4B)</text>
+</svg></div>
+<div class="fig-box"><h3>08_1b_update_alignment_trajectory.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">8. 1B In-Training Same-State Update Conversion Trajectory (U_SR vs U_APOLLO)</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">-0.33</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.00</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.26</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">16.8</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">2.85</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">32.5</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">4.44</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">48.2</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">6.03</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">64.0</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Training Step</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">cos_update / relative_error_update</text>
+<path d="M72.0,283.4 L177.5,283.0 L290.0,283.1 L515.0,283.1" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="72.0" cy="283.4" r="3" fill="#2563eb"/>
+<circle cx="177.5" cy="283.0" r="3" fill="#2563eb"/>
+<circle cx="290.0" cy="283.1" r="3" fill="#2563eb"/>
+<circle cx="515.0" cy="283.1" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+APOLLO cos_upd(pre)</text>
+<path d="M72.0,282.8 L177.5,282.8 L290.0,282.8 L515.0,282.8" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="282.8" r="3" fill="#059669"/>
+<circle cx="177.5" cy="282.8" r="3" fill="#059669"/>
+<circle cx="290.0" cy="282.8" r="3" fill="#059669"/>
+<circle cx="515.0" cy="282.8" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+APOLLO cos_upd(oracle)</text>
+<path d="M72.0,322.1 L177.5,325.2 L290.0,324.6 L515.0,323.9" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="322.1" r="3" fill="#dc2626"/>
+<circle cx="177.5" cy="325.2" r="3" fill="#dc2626"/>
+<circle cx="290.0" cy="324.6" r="3" fill="#dc2626"/>
+<circle cx="515.0" cy="323.9" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+APOLLO rel_err(pre)</text>
+<path d="M72.0,283.4 L177.5,283.1 L290.0,283.1 L515.0,283.1" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+<circle cx="72.0" cy="283.4" r="3" fill="#7c3aed"/>
+<circle cx="177.5" cy="283.1" r="3" fill="#7c3aed"/>
+<circle cx="290.0" cy="283.1" r="3" fill="#7c3aed"/>
+<circle cx="515.0" cy="283.1" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO(r32) cos_upd(pre)</text>
+<path d="M72.0,282.8 L177.5,282.8 L290.0,282.8 L515.0,282.8" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="282.8" r="3" fill="#d97706"/>
+<circle cx="177.5" cy="282.8" r="3" fill="#d97706"/>
+<circle cx="290.0" cy="282.8" r="3" fill="#d97706"/>
+<circle cx="515.0" cy="282.8" r="3" fill="#d97706"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO(r32) cos_upd(oracl</text>
+<path d="M72.0,322.0 L177.5,324.3 L290.0,324.2 L515.0,323.8" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="322.0" r="3" fill="#0891b2"/>
+<circle cx="177.5" cy="324.3" r="3" fill="#0891b2"/>
+<circle cx="290.0" cy="324.2" r="3" fill="#0891b2"/>
+<circle cx="515.0" cy="323.8" r="3" fill="#0891b2"/>
+<line x1="527" y1="144" x2="543" y2="144" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="148" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO(r32) rel_err(pre)</text>
+<path d="M72.0,283.5 L177.5,285.9 L290.0,285.0 L515.0,285.8" fill="none" stroke="#db2777" stroke-width="2.2"/>
+<circle cx="72.0" cy="283.5" r="3" fill="#db2777"/>
+<circle cx="177.5" cy="285.9" r="3" fill="#db2777"/>
+<circle cx="290.0" cy="285.0" r="3" fill="#db2777"/>
+<circle cx="515.0" cy="285.8" r="3" fill="#db2777"/>
+<line x1="527" y1="162" x2="543" y2="162" stroke="#db2777" stroke-width="2.5"/>
+<text x="549" y="166" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO-All2D cos_upd(pre)</text>
+<path d="M72.0,282.8 L177.5,282.8 L290.0,282.8 L515.0,282.8" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="282.8" r="3" fill="#4b5563"/>
+<circle cx="177.5" cy="282.8" r="3" fill="#4b5563"/>
+<circle cx="290.0" cy="282.8" r="3" fill="#4b5563"/>
+<circle cx="515.0" cy="282.8" r="3" fill="#4b5563"/>
+<line x1="527" y1="180" x2="543" y2="180" stroke="#4b5563" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="184" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO-All2D cos_upd(orac</text>
+<path d="M72.0,321.7 L177.5,312.8 L290.0,315.6 L515.0,312.8" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="321.7" r="3" fill="#0d9488"/>
+<circle cx="177.5" cy="312.8" r="3" fill="#0d9488"/>
+<circle cx="290.0" cy="315.6" r="3" fill="#0d9488"/>
+<circle cx="515.0" cy="312.8" r="3" fill="#0d9488"/>
+<line x1="527" y1="198" x2="543" y2="198" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="202" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+APOLLO-All2D rel_err(pre)</text>
+<path d="M72.0,297.8 L177.5,304.3 L290.0,318.8 L515.0,318.8" fill="none" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="72.0" cy="297.8" r="3" fill="#ea580c"/>
+<circle cx="177.5" cy="304.3" r="3" fill="#ea580c"/>
+<circle cx="290.0" cy="318.8" r="3" fill="#ea580c"/>
+<circle cx="515.0" cy="318.8" r="3" fill="#ea580c"/>
+<line x1="527" y1="216" x2="543" y2="216" stroke="#ea580c" stroke-width="2.5"/>
+<text x="549" y="220" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+SketchTrust cos_upd(pre)</text>
+<path d="M72.0,298.9 L177.5,296.3 L290.0,315.7 L515.0,317.2" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="298.9" r="3" fill="#4f46e5"/>
+<circle cx="177.5" cy="296.3" r="3" fill="#4f46e5"/>
+<circle cx="290.0" cy="315.7" r="3" fill="#4f46e5"/>
+<circle cx="515.0" cy="317.2" r="3" fill="#4f46e5"/>
+<line x1="527" y1="234" x2="543" y2="234" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="238" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+SketchTrust cos_upd(orac</text>
+<path d="M72.0,64.8 L177.5,216.3 L290.0,194.9 L515.0,193.2" fill="none" stroke="#65a30d" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#65a30d"/>
+<circle cx="177.5" cy="216.3" r="3" fill="#65a30d"/>
+<circle cx="290.0" cy="194.9" r="3" fill="#65a30d"/>
+<circle cx="515.0" cy="193.2" r="3" fill="#65a30d"/>
+<line x1="527" y1="252" x2="543" y2="252" stroke="#65a30d" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="256" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP16+SketchTrust rel_err(pre)</text>
+<path d="M72.0,297.9 L177.5,306.0 L290.0,318.6 L515.0,318.8" fill="none" stroke="#9333ea" stroke-width="2.2"/>
+<circle cx="72.0" cy="297.9" r="3" fill="#9333ea"/>
+<circle cx="177.5" cy="306.0" r="3" fill="#9333ea"/>
+<circle cx="290.0" cy="318.6" r="3" fill="#9333ea"/>
+<circle cx="515.0" cy="318.8" r="3" fill="#9333ea"/>
+<line x1="527" y1="270" x2="543" y2="270" stroke="#9333ea" stroke-width="2.5"/>
+<text x="549" y="274" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+SketchTrust cos_upd(pre)</text>
+<path d="M72.0,299.0 L177.5,296.7 L290.0,315.7 L515.0,317.2" fill="none" stroke="#be123c" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="299.0" r="3" fill="#be123c"/>
+<circle cx="177.5" cy="296.7" r="3" fill="#be123c"/>
+<circle cx="290.0" cy="315.7" r="3" fill="#be123c"/>
+<circle cx="515.0" cy="317.2" r="3" fill="#be123c"/>
+<line x1="527" y1="288" x2="543" y2="288" stroke="#be123c" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="292" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+SketchTrust cos_upd(oracl</text>
+<path d="M72.0,64.9 L177.5,213.3 L290.0,195.6 L515.0,192.6" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.9" r="3" fill="#0284c7"/>
+<circle cx="177.5" cy="213.3" r="3" fill="#0284c7"/>
+<circle cx="290.0" cy="195.6" r="3" fill="#0284c7"/>
+<circle cx="515.0" cy="192.6" r="3" fill="#0284c7"/>
+<line x1="527" y1="306" x2="543" y2="306" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="310" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">4P-FP8+SketchTrust rel_err(pre)</text>
+</svg></div>
+<div class="fig-box"><h3>09_1b_fp8_mc_convergence.svg</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">9. 1B FP8 SR-ULP Monte-Carlo Expected Update Convergence (Empirical vs 1/sqrt(K))</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.21</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.00</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.95</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">4.75</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">3.69</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.50</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">5.43</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">12.2</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">7.17</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">16.0</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Monte-Carlo Samples K</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Relative Error ||E_K[dW_post] - dW_pre|| / ||dW_pre||</text>
+<path d="M72.0,235.6 L160.6,295.3 L515.0,325.1" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="72.0" cy="235.6" r="3" fill="#2563eb"/>
+<circle cx="160.6" cy="295.3" r="3" fill="#2563eb"/>
+<circle cx="515.0" cy="325.1" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step6_pre_rescale emp</text>
+<path d="M72.0,235.6 L160.6,295.3 L515.0,325.2" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="235.6" r="3" fill="#059669"/>
+<circle cx="160.6" cy="295.3" r="3" fill="#059669"/>
+<circle cx="515.0" cy="325.2" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step6_pre_rescale the</text>
+<path d="M72.0,211.0 L160.6,283.0 L515.0,319.0" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="72.0" cy="211.0" r="3" fill="#dc2626"/>
+<circle cx="160.6" cy="283.0" r="3" fill="#dc2626"/>
+<circle cx="515.0" cy="319.0" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step27_post_rescale e</text>
+<path d="M72.0,211.1 L160.6,283.0 L515.0,319.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="211.1" r="3" fill="#7c3aed"/>
+<circle cx="160.6" cy="283.0" r="3" fill="#7c3aed"/>
+<circle cx="515.0" cy="319.0" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step27_post_rescale t</text>
+<path d="M72.0,64.9 L160.6,209.9 L515.0,282.5" fill="none" stroke="#d97706" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.9" r="3" fill="#d97706"/>
+<circle cx="160.6" cy="209.9" r="3" fill="#d97706"/>
+<circle cx="515.0" cy="282.5" r="3" fill="#d97706"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_all2d_step27_post_res</text>
+<path d="M72.0,64.8 L160.6,209.9 L515.0,282.5" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0891b2"/>
+<circle cx="160.6" cy="209.9" r="3" fill="#0891b2"/>
+<circle cx="515.0" cy="282.5" r="3" fill="#0891b2"/>
+<line x1="527" y1="144" x2="543" y2="144" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="148" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_all2d_step27_post_res</text>
+<path d="M72.0,231.6 L160.6,293.3 L515.0,324.1" fill="none" stroke="#db2777" stroke-width="2.2"/>
+<circle cx="72.0" cy="231.6" r="3" fill="#db2777"/>
+<circle cx="160.6" cy="293.3" r="3" fill="#db2777"/>
+<circle cx="515.0" cy="324.1" r="3" fill="#db2777"/>
+<line x1="527" y1="162" x2="543" y2="162" stroke="#db2777" stroke-width="2.5"/>
+<text x="549" y="166" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_4pillar_step27_post_rescale </text>
+<path d="M72.0,231.1 L160.6,293.1 L515.0,324.0" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="231.1" r="3" fill="#4b5563"/>
+<circle cx="160.6" cy="293.1" r="3" fill="#4b5563"/>
+<circle cx="515.0" cy="324.0" r="3" fill="#4b5563"/>
+<line x1="527" y1="180" x2="543" y2="180" stroke="#4b5563" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="184" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_4pillar_step27_post_rescale </text>
+</svg></div>
+</body>
+</html>

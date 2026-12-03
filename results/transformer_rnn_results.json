@@ -1,0 +1,2384 @@
+{
+  "device": "mps",
+  "kernel_backend": "metal",
+  "elapsed_sec": 1031.17,
+  "exp1_causal_next_token": {
+    "transformer_bp_adam_fp16": {
+      "best_acc": 95.94,
+      "final_acc": 95.65,
+      "best_ppl": 1.24,
+      "final_ppl": 1.24,
+      "acc_history": [
+        89.52,
+        91.74,
+        93.1,
+        94.41,
+        94.95,
+        93.6,
+        95.31,
+        95.41,
+        95.47,
+        95.77,
+        95.94,
+        95.65
+      ],
+      "ppl_history": [
+        1.52,
+        1.4,
+        1.34,
+        1.3,
+        1.28,
+        1.3,
+        1.27,
+        1.26,
+        1.25,
+        1.25,
+        1.24,
+        1.24
+      ],
+      "sec_per_epoch": 0.5952,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.7868,
+        "grad_mb": 0.3934,
+        "act_mb": 40.8594,
+        "total_train_mb": 42.599
+      }
+    },
+    "transformer_bp_adamw_fp16": {
+      "best_acc": 96.14,
+      "final_acc": 96.14,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        89.52,
+        92.23,
+        93.17,
+        94.31,
+        94.91,
+        94.53,
+        95.45,
+        95.8,
+        95.84,
+        96.06,
+        96.02,
+        96.14
+      ],
+      "ppl_history": [
+        1.52,
+        1.4,
+        1.34,
+        1.3,
+        1.28,
+        1.28,
+        1.26,
+        1.25,
+        1.24,
+        1.24,
+        1.24,
+        1.23
+      ],
+      "sec_per_epoch": 0.5911,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.7868,
+        "grad_mb": 0.3934,
+        "act_mb": 40.8594,
+        "total_train_mb": 42.599
+      }
+    },
+    "transformer_bp_adamw_fp32": {
+      "best_acc": 96.21,
+      "final_acc": 96.18,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        90.52,
+        93.22,
+        94.72,
+        94.97,
+        95.64,
+        95.45,
+        95.82,
+        96.06,
+        96.05,
+        96.17,
+        96.21,
+        96.18
+      ],
+      "ppl_history": [
+        1.46,
+        1.34,
+        1.29,
+        1.28,
+        1.25,
+        1.26,
+        1.24,
+        1.23,
+        1.23,
+        1.23,
+        1.23,
+        1.23
+      ],
+      "sec_per_epoch": 0.6818,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 1.1168,
+        "opt_state_mb": 1.5736,
+        "grad_mb": 0.7867,
+        "act_mb": 63.1094,
+        "total_train_mb": 66.5865
+      }
+    },
+    "transformer_bp_sgdm_fp16": {
+      "best_acc": 95.95,
+      "final_acc": 95.95,
+      "best_ppl": 1.24,
+      "final_ppl": 1.24,
+      "acc_history": [
+        89.15,
+        90.03,
+        91.97,
+        93.62,
+        93.85,
+        90.76,
+        94.8,
+        95.05,
+        95.47,
+        95.84,
+        95.88,
+        95.95
+      ],
+      "ppl_history": [
+        1.52,
+        1.47,
+        1.41,
+        1.32,
+        1.31,
+        1.59,
+        1.28,
+        1.28,
+        1.26,
+        1.25,
+        1.25,
+        1.24
+      ],
+      "sec_per_epoch": 0.5789,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.3934,
+        "grad_mb": 0.3934,
+        "act_mb": 40.8594,
+        "total_train_mb": 42.2055
+      }
+    },
+    "transformer_bp_rmsprop_fp16": {
+      "best_acc": 95.01,
+      "final_acc": 93.33,
+      "best_ppl": 1.27,
+      "final_ppl": 1.3,
+      "acc_history": [
+        88.81,
+        89.2,
+        90.1,
+        91.68,
+        92.85,
+        90.32,
+        93.16,
+        92.66,
+        94.32,
+        95.01,
+        94.7,
+        93.33
+      ],
+      "ppl_history": [
+        1.58,
+        1.51,
+        1.52,
+        1.38,
+        1.34,
+        1.56,
+        1.35,
+        1.35,
+        1.3,
+        1.27,
+        1.28,
+        1.3
+      ],
+      "sec_per_epoch": 0.5893,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.3934,
+        "grad_mb": 0.3934,
+        "act_mb": 40.8594,
+        "total_train_mb": 42.2056
+      }
+    },
+    "transformer_bp_sgd_zero_fp16": {
+      "best_acc": 93.61,
+      "final_acc": 93.61,
+      "best_ppl": 1.35,
+      "final_ppl": 1.35,
+      "acc_history": [
+        86.72,
+        87.64,
+        89.47,
+        89.37,
+        90.94,
+        87.46,
+        91.37,
+        91.57,
+        92.42,
+        93.36,
+        93.5,
+        93.61
+      ],
+      "ppl_history": [
+        1.75,
+        1.59,
+        1.56,
+        1.51,
+        1.43,
+        1.76,
+        1.4,
+        1.41,
+        1.38,
+        1.36,
+        1.35,
+        1.35
+      ],
+      "sec_per_epoch": 0.5696,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.0,
+        "grad_mb": 0.3934,
+        "act_mb": 40.8594,
+        "total_train_mb": 41.8121
+      }
+    },
+    "transformer_mezo_fp16": {
+      "best_acc": 54.68,
+      "final_acc": 54.68,
+      "best_ppl": 9.4,
+      "final_ppl": 9.4,
+      "acc_history": [
+        9.7,
+        14.89,
+        15.55,
+        20.78,
+        21.98,
+        22.78,
+        25.98,
+        31.7,
+        39.91,
+        47.89,
+        53.09,
+        54.68
+      ],
+      "ppl_history": [
+        28.64,
+        24.84,
+        21.72,
+        19.56,
+        17.82,
+        16.65,
+        15.41,
+        13.98,
+        13.01,
+        11.46,
+        10.1,
+        9.4
+      ],
+      "sec_per_epoch": 0.4016,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.0,
+        "grad_mb": 0.0,
+        "act_mb": 3.0,
+        "total_train_mb": 3.5594
+      }
+    },
+    "transformer_sr_ulp_fp16": {
+      "best_acc": 96.24,
+      "final_acc": 96.22,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        90.85,
+        92.6,
+        93.48,
+        94.69,
+        94.92,
+        95.19,
+        95.61,
+        95.81,
+        95.96,
+        95.96,
+        96.24,
+        96.22
+      ],
+      "ppl_history": [
+        1.4,
+        1.36,
+        1.32,
+        1.28,
+        1.28,
+        1.27,
+        1.25,
+        1.24,
+        1.23,
+        1.23,
+        1.23,
+        1.23
+      ],
+      "sec_per_epoch": 0.7562,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.5594,
+        "opt_state_mb": 0.0,
+        "grad_mb": 0.0,
+        "act_mb": 6.0625,
+        "total_train_mb": 6.6219
+      }
+    },
+    "transformer_sr_ulp_fp8": {
+      "best_acc": 96.04,
+      "final_acc": 96.04,
+      "best_ppl": 1.24,
+      "final_ppl": 1.24,
+      "acc_history": [
+        91.29,
+        92.21,
+        94.31,
+        94.45,
+        94.85,
+        95.1,
+        95.5,
+        95.71,
+        95.23,
+        95.73,
+        95.94,
+        96.04
+      ],
+      "ppl_history": [
+        1.41,
+        1.36,
+        1.31,
+        1.29,
+        1.28,
+        1.27,
+        1.26,
+        1.25,
+        1.25,
+        1.25,
+        1.24,
+        1.24
+      ],
+      "sec_per_epoch": 0.7824,
+      "memory": {
+        "total_params": 206240,
+        "weight_mb": 0.3627,
+        "opt_state_mb": 0.0,
+        "grad_mb": 0.0,
+        "act_mb": 6.3125,
+        "total_train_mb": 6.6752
+      }
+    },
+    "rnn_seq2seq_bptt_adam_fp16": {
+      "best_acc": 96.13,
+      "final_acc": 96.13,
+      "best_ppl": 1.24,
+      "final_ppl": 1.24,
+      "acc_history": [
+        91.66,
+        92.3,
+        94.38,
+        95.41,
+        95.77,
+        95.06,
+        95.91,
+        96.06,
+        96.1,
+        96.06,
+        96.0,
+        96.13
+      ],
+      "ppl_history": [
+        1.42,
+        1.35,
+        1.29,
+        1.26,
+        1.25,
+        1.28,
+        1.24,
+        1.24,
+        1.24,
+        1.24,
+        1.24,
+        1.24
+      ],
+      "sec_per_epoch": 0.8699,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.2355,
+        "opt_state_mb": 0.4704,
+        "grad_mb": 0.2352,
+        "act_mb": 18.7186,
+        "total_train_mb": 19.6597
+      }
+    },
+    "rnn_seq2seq_bptt_adamw_fp16": {
+      "best_acc": 96.41,
+      "final_acc": 96.34,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        91.66,
+        91.36,
+        94.49,
+        95.49,
+        95.89,
+        95.77,
+        96.05,
+        96.14,
+        96.22,
+        96.24,
+        96.41,
+        96.34
+      ],
+      "ppl_history": [
+        1.42,
+        1.36,
+        1.29,
+        1.26,
+        1.25,
+        1.25,
+        1.24,
+        1.24,
+        1.23,
+        1.23,
+        1.23,
+        1.23
+      ],
+      "sec_per_epoch": 0.9065,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.2355,
+        "opt_state_mb": 0.4704,
+        "grad_mb": 0.2352,
+        "act_mb": 18.7186,
+        "total_train_mb": 19.6597
+      }
+    },
+    "rnn_seq2seq_bptt_adamw_fp32": {
+      "best_acc": 96.39,
+      "final_acc": 96.34,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        92.21,
+        93.0,
+        95.52,
+        95.59,
+        95.97,
+        94.5,
+        96.14,
+        96.33,
+        96.27,
+        96.27,
+        96.39,
+        96.34
+      ],
+      "ppl_history": [
+        1.41,
+        1.33,
+        1.27,
+        1.26,
+        1.25,
+        1.27,
+        1.24,
+        1.23,
+        1.23,
+        1.23,
+        1.23,
+        1.23
+      ],
+      "sec_per_epoch": 0.925,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.4711,
+        "opt_state_mb": 0.9407,
+        "grad_mb": 0.4703,
+        "act_mb": 27.969,
+        "total_train_mb": 29.8511
+      }
+    },
+    "rnn_seq2seq_bptt_sgdm_fp16": {
+      "best_acc": 95.85,
+      "final_acc": 95.84,
+      "best_ppl": 1.26,
+      "final_ppl": 1.26,
+      "acc_history": [
+        90.67,
+        90.35,
+        91.69,
+        94.38,
+        94.5,
+        91.01,
+        95.3,
+        95.47,
+        95.75,
+        95.75,
+        95.85,
+        95.84
+      ],
+      "ppl_history": [
+        1.51,
+        1.45,
+        1.41,
+        1.31,
+        1.32,
+        1.54,
+        1.28,
+        1.27,
+        1.26,
+        1.26,
+        1.26,
+        1.26
+      ],
+      "sec_per_epoch": 0.8648,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.2355,
+        "opt_state_mb": 0.2352,
+        "grad_mb": 0.2352,
+        "act_mb": 18.7186,
+        "total_train_mb": 19.4245
+      }
+    },
+    "rnn_seq2seq_bptt_rmsprop_fp16": {
+      "best_acc": 95.66,
+      "final_acc": 93.98,
+      "best_ppl": 1.26,
+      "final_ppl": 1.28,
+      "acc_history": [
+        90.41,
+        89.3,
+        91.39,
+        94.53,
+        94.87,
+        91.05,
+        94.16,
+        92.69,
+        95.41,
+        95.66,
+        95.48,
+        93.98
+      ],
+      "ppl_history": [
+        1.52,
+        1.52,
+        1.4,
+        1.3,
+        1.31,
+        1.49,
+        1.31,
+        1.36,
+        1.27,
+        1.26,
+        1.26,
+        1.28
+      ],
+      "sec_per_epoch": 0.8677,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.2355,
+        "opt_state_mb": 0.2352,
+        "grad_mb": 0.2352,
+        "act_mb": 18.7186,
+        "total_train_mb": 19.4245
+      }
+    },
+    "rnn_seq2seq_sr_ulp_fp16": {
+      "best_acc": 96.37,
+      "final_acc": 96.34,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        92.75,
+        94.27,
+        95.53,
+        95.93,
+        96.07,
+        96.15,
+        96.19,
+        96.32,
+        96.26,
+        96.31,
+        96.37,
+        96.34
+      ],
+      "ppl_history": [
+        1.41,
+        1.31,
+        1.27,
+        1.25,
+        1.25,
+        1.24,
+        1.23,
+        1.23,
+        1.23,
+        1.23,
+        1.23,
+        1.23
+      ],
+      "sec_per_epoch": 0.6979,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.2355,
+        "opt_state_mb": 0.0,
+        "grad_mb": 0.0,
+        "act_mb": 3.3125,
+        "total_train_mb": 3.548
+      }
+    },
+    "rnn_seq2seq_sr_ulp_fp8": {
+      "best_acc": 96.33,
+      "final_acc": 96.3,
+      "best_ppl": 1.23,
+      "final_ppl": 1.23,
+      "acc_history": [
+        93.29,
+        95.09,
+        95.51,
+        96.01,
+        95.84,
+        96.07,
+        96.14,
+        96.24,
+        96.22,
+        96.31,
+        96.33,
+        96.3
+      ],
+      "ppl_history": [
+        1.38,
+        1.29,
+        1.27,
+        1.25,
+        1.26,
+        1.24,
+        1.24,
+        1.24,
+        1.24,
+        1.23,
+        1.23,
+        1.23
+      ],
+      "sec_per_epoch": 0.7032,
+      "memory": {
+        "total_params": 123296,
+        "weight_mb": 0.118,
+        "opt_state_mb": 0.0,
+        "grad_mb": 0.0,
+        "act_mb": 3.3125,
+        "total_train_mb": 3.4305
+      }
+    }
+  },
+  "exp2_sequence_transformer": {
+    "seq_fashion_mnist_28x28": {
+      "seq_tf_bp_adam_fp16": {
+        "best_acc": 89.54,
+        "final_acc": 89.54,
+        "history": [
+          84.92,
+          85.91,
+          87.11,
+          88.28,
+          87.78,
+          88.49,
+          89.18,
+          89.37,
+          89.49,
+          89.17,
+          89.42,
+          89.54
+        ],
+        "sec_per_epoch": 1.3959,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.9624,
+          "opt_state_mb": 1.8629,
+          "grad_mb": 0.9314,
+          "act_mb": 10.9727,
+          "total_train_mb": 14.7294
+        }
+      },
+      "seq_tf_bp_adamw_fp16": {
+        "best_acc": 90.29,
+        "final_acc": 90.29,
+        "history": [
+          84.92,
+          86.02,
+          87.12,
+          88.48,
+          87.84,
+          89.13,
+          89.37,
+          89.82,
+          89.82,
+          90.1,
+          90.16,
+          90.29
+        ],
+        "sec_per_epoch": 1.4159,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.9624,
+          "opt_state_mb": 1.8629,
+          "grad_mb": 0.9314,
+          "act_mb": 10.9727,
+          "total_train_mb": 14.7294
+        }
+      },
+      "seq_tf_bp_adamw_fp32": {
+        "best_acc": 90.97,
+        "final_acc": 90.88,
+        "history": [
+          86.47,
+          86.54,
+          88.64,
+          89.24,
+          88.83,
+          89.87,
+          90.22,
+          90.53,
+          90.68,
+          90.83,
+          90.97,
+          90.88
+        ],
+        "sec_per_epoch": 1.4433,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 1.9248,
+          "opt_state_mb": 3.7257,
+          "grad_mb": 1.8628,
+          "act_mb": 16.2109,
+          "total_train_mb": 23.7243
+        }
+      },
+      "seq_tf_bp_sgdm_fp16": {
+        "best_acc": 90.79,
+        "final_acc": 90.79,
+        "history": [
+          86.28,
+          86.76,
+          88.68,
+          89.11,
+          88.97,
+          89.38,
+          89.71,
+          90.37,
+          90.28,
+          90.6,
+          90.52,
+          90.79
+        ],
+        "sec_per_epoch": 1.2916,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.9624,
+          "opt_state_mb": 0.9314,
+          "grad_mb": 0.9314,
+          "act_mb": 10.9727,
+          "total_train_mb": 13.7979
+        }
+      },
+      "seq_tf_bp_rmsprop_fp16": {
+        "best_acc": 90.08,
+        "final_acc": 90.07,
+        "history": [
+          85.53,
+          87.01,
+          88.87,
+          88.97,
+          88.34,
+          89.43,
+          90.08,
+          89.5,
+          88.34,
+          89.83,
+          89.45,
+          90.07
+        ],
+        "sec_per_epoch": 1.3513,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.9624,
+          "opt_state_mb": 0.9315,
+          "grad_mb": 0.9314,
+          "act_mb": 10.9727,
+          "total_train_mb": 13.798
+        }
+      },
+      "seq_tf_mezo_fp16": {
+        "best_acc": 46.36,
+        "final_acc": 44.77,
+        "history": [
+          43.66,
+          39.47,
+          42.25,
+          44.43,
+          36.33,
+          41.61,
+          40.52,
+          42.27,
+          38.03,
+          41.2,
+          46.36,
+          44.77
+        ],
+        "sec_per_epoch": 1.1204,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.9624,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 1.3125,
+          "total_train_mb": 2.2749
+        }
+      },
+      "seq_tf_sr_ulp_fp16": {
+        "best_acc": 90.11,
+        "final_acc": 90.11,
+        "history": [
+          86.79,
+          88.34,
+          88.95,
+          89.19,
+          89.07,
+          89.51,
+          89.69,
+          89.81,
+          89.64,
+          89.99,
+          89.89,
+          90.11
+        ],
+        "sec_per_epoch": 1.8456,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.9624,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 1.5527,
+          "total_train_mb": 2.5152
+        }
+      },
+      "seq_tf_sr_ulp_fp8": {
+        "best_acc": 89.11,
+        "final_acc": 88.97,
+        "history": [
+          86.6,
+          87.48,
+          88.34,
+          88.19,
+          88.96,
+          88.61,
+          88.75,
+          89.11,
+          88.96,
+          89.09,
+          89.05,
+          88.97
+        ],
+        "sec_per_epoch": 1.9711,
+        "memory": {
+          "total_params": 488330,
+          "weight_mb": 0.4967,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 1.6074,
+          "total_train_mb": 2.1041
+        }
+      }
+    },
+    "seq_sensor_har_33x17": {
+      "seq_tf_bp_adam_fp16": {
+        "best_acc": 83.05,
+        "final_acc": 80.9,
+        "history": [
+          70.6,
+          72.6,
+          79.65,
+          79.1,
+          82.1,
+          79.85,
+          80.7,
+          81.8,
+          83.05,
+          81.9,
+          80.8,
+          81.45,
+          81.55,
+          79.4,
+          80.9
+        ],
+        "sec_per_epoch": 0.2201,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 1.1206,
+          "opt_state_mb": 2.1688,
+          "grad_mb": 1.0844,
+          "act_mb": 13.3015,
+          "total_train_mb": 17.6753
+        }
+      },
+      "seq_tf_bp_adamw_fp16": {
+        "best_acc": 82.95,
+        "final_acc": 82.45,
+        "history": [
+          70.6,
+          72.55,
+          79.8,
+          78.75,
+          81.8,
+          81.35,
+          81.95,
+          82.25,
+          81.9,
+          82.1,
+          82.8,
+          82.1,
+          82.45,
+          82.95,
+          82.45
+        ],
+        "sec_per_epoch": 0.2196,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 1.1206,
+          "opt_state_mb": 2.1688,
+          "grad_mb": 1.0844,
+          "act_mb": 13.3015,
+          "total_train_mb": 17.6753
+        }
+      },
+      "seq_tf_bp_adamw_fp32": {
+        "best_acc": 84.7,
+        "final_acc": 84.7,
+        "history": [
+          74.15,
+          78.45,
+          81.95,
+          81.2,
+          82.0,
+          82.5,
+          82.8,
+          83.35,
+          83.95,
+          84.5,
+          84.6,
+          84.2,
+          84.65,
+          84.65,
+          84.7
+        ],
+        "sec_per_epoch": 0.2274,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 2.2413,
+          "opt_state_mb": 4.3375,
+          "grad_mb": 2.1687,
+          "act_mb": 19.2031,
+          "total_train_mb": 27.9506
+        }
+      },
+      "seq_tf_bp_sgdm_fp16": {
+        "best_acc": 83.35,
+        "final_acc": 83.2,
+        "history": [
+          69.85,
+          78.05,
+          80.15,
+          79.65,
+          80.75,
+          81.15,
+          81.95,
+          82.15,
+          83.2,
+          83.35,
+          83.25,
+          83.2,
+          83.05,
+          83.15,
+          83.2
+        ],
+        "sec_per_epoch": 0.2087,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 1.1206,
+          "opt_state_mb": 1.0844,
+          "grad_mb": 1.0844,
+          "act_mb": 13.3015,
+          "total_train_mb": 16.5909
+        }
+      },
+      "seq_tf_bp_rmsprop_fp16": {
+        "best_acc": 83.5,
+        "final_acc": 83.45,
+        "history": [
+          65.5,
+          76.5,
+          79.7,
+          79.85,
+          81.6,
+          80.45,
+          82.25,
+          82.6,
+          80.85,
+          80.15,
+          82.25,
+          83.5,
+          79.75,
+          81.85,
+          83.45
+        ],
+        "sec_per_epoch": 0.2104,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 1.1206,
+          "opt_state_mb": 1.0844,
+          "grad_mb": 1.0844,
+          "act_mb": 13.3015,
+          "total_train_mb": 16.5909
+        }
+      },
+      "seq_tf_mezo_fp16": {
+        "best_acc": 45.75,
+        "final_acc": 38.6,
+        "history": [
+          31.95,
+          40.3,
+          42.3,
+          45.35,
+          42.65,
+          44.6,
+          42.3,
+          45.75,
+          41.4,
+          41.15,
+          38.95,
+          39.7,
+          38.95,
+          40.1,
+          38.6
+        ],
+        "sec_per_epoch": 0.165,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 1.1206,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 1.5469,
+          "total_train_mb": 2.6675
+        }
+      },
+      "seq_tf_sr_ulp_fp16": {
+        "best_acc": 84.4,
+        "final_acc": 84.25,
+        "history": [
+          73.2,
+          80.6,
+          81.5,
+          82.15,
+          82.05,
+          83.35,
+          83.4,
+          83.9,
+          84.35,
+          83.55,
+          84.4,
+          84.35,
+          84.4,
+          84.15,
+          84.25
+        ],
+        "sec_per_epoch": 0.2846,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 1.1206,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 1.7794,
+          "total_train_mb": 2.9001
+        }
+      },
+      "seq_tf_sr_ulp_fp8": {
+        "best_acc": 84.0,
+        "final_acc": 83.05,
+        "history": [
+          74.8,
+          81.25,
+          81.5,
+          81.1,
+          83.0,
+          82.6,
+          84.0,
+          83.4,
+          83.5,
+          83.8,
+          83.55,
+          83.95,
+          83.65,
+          83.95,
+          83.05
+        ],
+        "sec_per_epoch": 0.2942,
+        "memory": {
+          "total_params": 568518,
+          "weight_mb": 0.5785,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 1.8439,
+          "total_train_mb": 2.4223
+        }
+      }
+    }
+  },
+  "exp3_recurrent_o1_trace": {
+    "seq_fashion_mnist": {
+      "rnn_bptt_adam_fp16": {
+        "best_acc": 90.24,
+        "final_acc": 89.96,
+        "history": [
+          84.49,
+          87.25,
+          87.92,
+          88.11,
+          89.02,
+          89.37,
+          89.4,
+          89.61,
+          89.76,
+          88.43,
+          90.24,
+          89.96
+        ],
+        "sec_per_epoch": 3.6772,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.395,
+          "opt_state_mb": 0.7891,
+          "grad_mb": 0.3946,
+          "act_mb": 7.5864,
+          "total_train_mb": 9.1651
+        }
+      },
+      "rnn_bptt_adamw_fp16": {
+        "best_acc": 90.55,
+        "final_acc": 90.55,
+        "history": [
+          84.49,
+          87.14,
+          87.95,
+          88.47,
+          89.31,
+          89.87,
+          89.94,
+          90.39,
+          90.44,
+          90.43,
+          90.48,
+          90.55
+        ],
+        "sec_per_epoch": 3.6585,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.395,
+          "opt_state_mb": 0.7891,
+          "grad_mb": 0.3946,
+          "act_mb": 7.5864,
+          "total_train_mb": 9.1651
+        }
+      },
+      "rnn_bptt_adamw_fp32": {
+        "best_acc": 90.36,
+        "final_acc": 90.36,
+        "history": [
+          84.26,
+          87.38,
+          87.27,
+          88.22,
+          88.76,
+          89.57,
+          89.61,
+          89.57,
+          90.14,
+          90.25,
+          90.27,
+          90.36
+        ],
+        "sec_per_epoch": 4.083,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.7901,
+          "opt_state_mb": 1.5782,
+          "grad_mb": 0.7891,
+          "act_mb": 11.5283,
+          "total_train_mb": 14.6857
+        }
+      },
+      "rnn_bptt_sgdm_fp16": {
+        "best_acc": 90.36,
+        "final_acc": 90.2,
+        "history": [
+          85.65,
+          85.69,
+          87.2,
+          88.13,
+          88.34,
+          88.78,
+          89.43,
+          89.46,
+          89.64,
+          89.85,
+          90.36,
+          90.2
+        ],
+        "sec_per_epoch": 3.6244,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.395,
+          "opt_state_mb": 0.3946,
+          "grad_mb": 0.3946,
+          "act_mb": 7.5864,
+          "total_train_mb": 8.7706
+        }
+      },
+      "rnn_bptt_rmsprop_fp16": {
+        "best_acc": 89.65,
+        "final_acc": 89.39,
+        "history": [
+          85.79,
+          86.8,
+          88.27,
+          88.7,
+          88.67,
+          88.78,
+          89.31,
+          88.91,
+          88.72,
+          89.65,
+          89.6,
+          89.39
+        ],
+        "sec_per_epoch": 3.6405,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.395,
+          "opt_state_mb": 0.3946,
+          "grad_mb": 0.3946,
+          "act_mb": 7.5864,
+          "total_train_mb": 8.7706
+        }
+      },
+      "rnn_mezo_fp16": {
+        "best_acc": 60.23,
+        "final_acc": 49.69,
+        "history": [
+          49.41,
+          60.23,
+          58.29,
+          55.25,
+          56.24,
+          56.17,
+          50.64,
+          40.62,
+          45.02,
+          43.22,
+          49.5,
+          49.69
+        ],
+        "sec_per_epoch": 2.438,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.395,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 0.1875,
+          "total_train_mb": 0.5825
+        }
+      },
+      "rnn_trace_sr_ulp_fp16": {
+        "best_acc": 89.65,
+        "final_acc": 89.64,
+        "history": [
+          86.88,
+          87.89,
+          89.08,
+          88.91,
+          89.11,
+          89.06,
+          89.5,
+          89.65,
+          89.47,
+          89.5,
+          89.62,
+          89.64
+        ],
+        "sec_per_epoch": 3.5831,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.395,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 3.374,
+          "total_train_mb": 3.7691
+        }
+      },
+      "rnn_trace_sr_ulp_fp8": {
+        "best_acc": 88.95,
+        "final_acc": 88.76,
+        "history": [
+          85.97,
+          87.05,
+          87.3,
+          87.46,
+          88.46,
+          88.51,
+          87.58,
+          88.79,
+          88.3,
+          88.95,
+          88.85,
+          88.76
+        ],
+        "sec_per_epoch": 3.6395,
+        "memory": {
+          "total_params": 206858,
+          "weight_mb": 0.1978,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 3.374,
+          "total_train_mb": 3.5718
+        }
+      },
+      "mingru_bptt_adam_fp16": {
+        "best_acc": 90.0,
+        "final_acc": 89.68,
+        "history": [
+          84.95,
+          87.82,
+          88.04,
+          88.95,
+          88.77,
+          89.79,
+          89.73,
+          89.91,
+          90.0,
+          89.55,
+          89.74,
+          89.68
+        ],
+        "sec_per_epoch": 2.0462,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 0.5747,
+          "opt_state_mb": 1.0675,
+          "grad_mb": 0.5337,
+          "act_mb": 28.1353,
+          "total_train_mb": 30.3111
+        }
+      },
+      "mingru_bptt_adamw_fp16": {
+        "best_acc": 90.28,
+        "final_acc": 90.28,
+        "history": [
+          84.95,
+          87.84,
+          87.91,
+          88.99,
+          89.04,
+          89.81,
+          90.03,
+          90.04,
+          90.25,
+          90.19,
+          90.14,
+          90.28
+        ],
+        "sec_per_epoch": 2.055,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 0.5747,
+          "opt_state_mb": 1.0675,
+          "grad_mb": 0.5337,
+          "act_mb": 28.1353,
+          "total_train_mb": 30.3111
+        }
+      },
+      "mingru_bptt_adamw_fp32": {
+        "best_acc": 90.85,
+        "final_acc": 90.51,
+        "history": [
+          85.62,
+          87.89,
+          88.56,
+          88.88,
+          89.37,
+          89.92,
+          90.29,
+          90.17,
+          90.49,
+          90.29,
+          90.85,
+          90.51
+        ],
+        "sec_per_epoch": 3.5459,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 1.1495,
+          "opt_state_mb": 2.1349,
+          "grad_mb": 1.0674,
+          "act_mb": 56.0142,
+          "total_train_mb": 60.3659
+        }
+      },
+      "mingru_bptt_sgdm_fp16": {
+        "best_acc": 90.19,
+        "final_acc": 90.04,
+        "history": [
+          85.35,
+          86.48,
+          88.0,
+          88.38,
+          88.19,
+          88.95,
+          89.31,
+          89.48,
+          89.89,
+          89.68,
+          90.19,
+          90.04
+        ],
+        "sec_per_epoch": 1.9674,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 0.5747,
+          "opt_state_mb": 0.5337,
+          "grad_mb": 0.5337,
+          "act_mb": 28.1353,
+          "total_train_mb": 29.7774
+        }
+      },
+      "mingru_bptt_rmsprop_fp16": {
+        "best_acc": 89.85,
+        "final_acc": 89.85,
+        "history": [
+          86.8,
+          87.95,
+          89.35,
+          89.45,
+          88.62,
+          89.7,
+          89.32,
+          89.1,
+          89.31,
+          89.7,
+          89.62,
+          89.85
+        ],
+        "sec_per_epoch": 2.0091,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 0.5747,
+          "opt_state_mb": 0.5337,
+          "grad_mb": 0.5337,
+          "act_mb": 28.1353,
+          "total_train_mb": 29.7774
+        }
+      },
+      "mingru_trace_sr_ulp_fp16": {
+        "best_acc": 89.58,
+        "final_acc": 89.43,
+        "history": [
+          85.85,
+          87.37,
+          88.34,
+          88.81,
+          88.93,
+          88.94,
+          89.19,
+          89.41,
+          89.16,
+          89.54,
+          89.58,
+          89.43
+        ],
+        "sec_per_epoch": 2.3893,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 0.5747,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 6.5625,
+          "total_train_mb": 7.1372
+        }
+      },
+      "mingru_trace_sr_ulp_fp8": {
+        "best_acc": 89.25,
+        "final_acc": 89.2,
+        "history": [
+          86.3,
+          87.22,
+          87.35,
+          88.4,
+          88.2,
+          88.43,
+          88.47,
+          88.97,
+          89.03,
+          88.98,
+          89.25,
+          89.2
+        ],
+        "sec_per_epoch": 2.434,
+        "memory": {
+          "total_params": 279818,
+          "weight_mb": 0.3079,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 6.5625,
+          "total_train_mb": 6.8704
+        }
+      }
+    },
+    "seq_sensor_har": {
+      "rnn_bptt_adam_fp16": {
+        "best_acc": 82.3,
+        "final_acc": 81.45,
+        "history": [
+          73.85,
+          77.15,
+          81.05,
+          81.8,
+          81.3,
+          79.4,
+          81.45,
+          81.45,
+          81.75,
+          82.3,
+          80.9,
+          80.3,
+          81.35,
+          80.85,
+          81.45
+        ],
+        "sec_per_epoch": 0.5827,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.3877,
+          "opt_state_mb": 0.7745,
+          "grad_mb": 0.3872,
+          "act_mb": 8.7825,
+          "total_train_mb": 10.3319
+        }
+      },
+      "rnn_bptt_adamw_fp16": {
+        "best_acc": 82.4,
+        "final_acc": 82.05,
+        "history": [
+          73.85,
+          77.15,
+          80.75,
+          81.85,
+          81.8,
+          79.95,
+          81.15,
+          81.8,
+          81.9,
+          82.35,
+          81.95,
+          82.25,
+          82.4,
+          82.25,
+          82.05
+        ],
+        "sec_per_epoch": 0.5835,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.3877,
+          "opt_state_mb": 0.7745,
+          "grad_mb": 0.3872,
+          "act_mb": 8.7825,
+          "total_train_mb": 10.3319
+        }
+      },
+      "rnn_bptt_adamw_fp32": {
+        "best_acc": 81.65,
+        "final_acc": 81.4,
+        "history": [
+          74.6,
+          76.2,
+          81.15,
+          81.2,
+          80.2,
+          80.8,
+          80.95,
+          80.6,
+          81.5,
+          81.5,
+          81.4,
+          81.65,
+          81.25,
+          81.2,
+          81.4
+        ],
+        "sec_per_epoch": 0.6596,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.7754,
+          "opt_state_mb": 1.5489,
+          "grad_mb": 0.7744,
+          "act_mb": 13.2949,
+          "total_train_mb": 16.3937
+        }
+      },
+      "rnn_bptt_sgdm_fp16": {
+        "best_acc": 83.35,
+        "final_acc": 83.35,
+        "history": [
+          72.75,
+          76.85,
+          77.65,
+          78.45,
+          78.6,
+          80.65,
+          81.2,
+          79.6,
+          82.3,
+          81.1,
+          82.15,
+          83.25,
+          83.2,
+          82.75,
+          83.35
+        ],
+        "sec_per_epoch": 0.5796,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.3877,
+          "opt_state_mb": 0.3872,
+          "grad_mb": 0.3872,
+          "act_mb": 8.7825,
+          "total_train_mb": 9.9446
+        }
+      },
+      "rnn_bptt_rmsprop_fp16": {
+        "best_acc": 80.4,
+        "final_acc": 80.25,
+        "history": [
+          65.65,
+          76.15,
+          76.95,
+          77.55,
+          79.45,
+          79.85,
+          80.35,
+          79.05,
+          79.35,
+          80.4,
+          80.05,
+          80.35,
+          75.9,
+          79.3,
+          80.25
+        ],
+        "sec_per_epoch": 0.5913,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.3877,
+          "opt_state_mb": 0.3872,
+          "grad_mb": 0.3872,
+          "act_mb": 8.7825,
+          "total_train_mb": 9.9446
+        }
+      },
+      "rnn_mezo_fp16": {
+        "best_acc": 53.7,
+        "final_acc": 53.7,
+        "history": [
+          29.5,
+          37.15,
+          41.65,
+          44.15,
+          43.85,
+          44.45,
+          45.4,
+          47.9,
+          50.2,
+          49.8,
+          50.35,
+          52.85,
+          51.25,
+          53.5,
+          53.7
+        ],
+        "sec_per_epoch": 0.395,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.3877,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 0.1875,
+          "total_train_mb": 0.5752
+        }
+      },
+      "rnn_trace_sr_ulp_fp16": {
+        "best_acc": 82.15,
+        "final_acc": 81.5,
+        "history": [
+          73.8,
+          80.2,
+          80.5,
+          81.0,
+          80.55,
+          80.9,
+          80.9,
+          81.45,
+          81.35,
+          81.7,
+          81.3,
+          81.85,
+          82.15,
+          80.75,
+          81.5
+        ],
+        "sec_per_epoch": 0.5569,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.3877,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 3.3472,
+          "total_train_mb": 3.7349
+        }
+      },
+      "rnn_trace_sr_ulp_fp8": {
+        "best_acc": 82.4,
+        "final_acc": 82.4,
+        "history": [
+          72.95,
+          77.65,
+          79.1,
+          78.8,
+          80.25,
+          80.15,
+          79.45,
+          80.55,
+          81.1,
+          82.15,
+          80.9,
+          81.25,
+          81.05,
+          81.85,
+          82.4
+        ],
+        "sec_per_epoch": 0.5621,
+        "memory": {
+          "total_params": 203014,
+          "weight_mb": 0.1941,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 3.3472,
+          "total_train_mb": 3.5413
+        }
+      },
+      "mingru_bptt_adam_fp16": {
+        "best_acc": 81.9,
+        "final_acc": 81.4,
+        "history": [
+          73.7,
+          78.45,
+          80.65,
+          80.05,
+          81.7,
+          80.2,
+          80.45,
+          81.9,
+          81.6,
+          80.2,
+          81.0,
+          81.3,
+          81.5,
+          81.55,
+          81.4
+        ],
+        "sec_per_epoch": 0.3442,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 0.5459,
+          "opt_state_mb": 1.042,
+          "grad_mb": 0.521,
+          "act_mb": 34.2039,
+          "total_train_mb": 36.3128
+        }
+      },
+      "mingru_bptt_adamw_fp16": {
+        "best_acc": 82.8,
+        "final_acc": 82.8,
+        "history": [
+          73.7,
+          78.7,
+          80.8,
+          80.25,
+          81.4,
+          80.7,
+          80.95,
+          81.8,
+          81.45,
+          82.0,
+          82.3,
+          82.5,
+          82.6,
+          82.8,
+          82.8
+        ],
+        "sec_per_epoch": 0.3513,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 0.5459,
+          "opt_state_mb": 1.042,
+          "grad_mb": 0.521,
+          "act_mb": 34.2039,
+          "total_train_mb": 36.3128
+        }
+      },
+      "mingru_bptt_adamw_fp32": {
+        "best_acc": 82.85,
+        "final_acc": 82.25,
+        "history": [
+          75.3,
+          76.05,
+          80.95,
+          78.9,
+          80.7,
+          80.3,
+          81.0,
+          82.05,
+          82.5,
+          81.6,
+          82.35,
+          82.55,
+          81.8,
+          82.85,
+          82.25
+        ],
+        "sec_per_epoch": 0.6298,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 1.0918,
+          "opt_state_mb": 2.0841,
+          "grad_mb": 1.042,
+          "act_mb": 68.1533,
+          "total_train_mb": 72.3712
+        }
+      },
+      "mingru_bptt_sgdm_fp16": {
+        "best_acc": 82.2,
+        "final_acc": 81.9,
+        "history": [
+          69.05,
+          76.45,
+          78.5,
+          77.85,
+          78.7,
+          77.15,
+          80.6,
+          80.6,
+          81.75,
+          80.95,
+          81.7,
+          82.2,
+          81.4,
+          81.65,
+          81.9
+        ],
+        "sec_per_epoch": 0.3427,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 0.5459,
+          "opt_state_mb": 0.521,
+          "grad_mb": 0.521,
+          "act_mb": 34.2039,
+          "total_train_mb": 35.7918
+        }
+      },
+      "mingru_bptt_rmsprop_fp16": {
+        "best_acc": 82.4,
+        "final_acc": 81.9,
+        "history": [
+          68.7,
+          78.65,
+          78.95,
+          78.85,
+          80.1,
+          77.15,
+          80.85,
+          81.0,
+          78.1,
+          80.4,
+          82.1,
+          81.6,
+          81.75,
+          82.4,
+          81.9
+        ],
+        "sec_per_epoch": 0.3474,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 0.5459,
+          "opt_state_mb": 0.521,
+          "grad_mb": 0.521,
+          "act_mb": 34.2039,
+          "total_train_mb": 35.7918
+        }
+      },
+      "mingru_trace_sr_ulp_fp16": {
+        "best_acc": 81.0,
+        "final_acc": 80.8,
+        "history": [
+          70.0,
+          75.35,
+          78.4,
+          78.6,
+          79.25,
+          79.3,
+          80.5,
+          80.55,
+          81.0,
+          80.55,
+          80.45,
+          81.0,
+          80.8,
+          80.85,
+          80.8
+        ],
+        "sec_per_epoch": 0.3638,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 0.5459,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 6.5088,
+          "total_train_mb": 7.0547
+        }
+      },
+      "mingru_trace_sr_ulp_fp8": {
+        "best_acc": 81.4,
+        "final_acc": 80.85,
+        "history": [
+          71.15,
+          76.8,
+          76.1,
+          78.95,
+          79.4,
+          79.25,
+          80.05,
+          79.85,
+          80.3,
+          80.15,
+          80.8,
+          81.1,
+          81.4,
+          81.05,
+          80.85
+        ],
+        "sec_per_epoch": 0.3653,
+        "memory": {
+          "total_params": 273158,
+          "weight_mb": 0.2854,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 6.5088,
+          "total_train_mb": 6.7942
+        }
+      }
+    },
+    "dynamical_forecasting_mse": {
+      "rnn_bptt_adam_fp16": {
+        "init_mse": 1.083,
+        "best_mse": 0.0089,
+        "best_r2_pct": 99.11,
+        "mse_history": [
+          0.0694,
+          0.0265,
+          0.0173,
+          0.0183,
+          0.0154,
+          0.0116,
+          0.0123,
+          0.0103,
+          0.0095,
+          0.0089,
+          0.0115,
+          0.0094
+        ],
+        "r2_history": [
+          93.09,
+          97.36,
+          98.28,
+          98.18,
+          98.46,
+          98.84,
+          98.77,
+          98.98,
+          99.05,
+          99.11,
+          98.85,
+          99.06
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.2208,
+          "opt_state_mb": 0.441,
+          "grad_mb": 0.2205,
+          "act_mb": 4.8949,
+          "total_train_mb": 5.7772
+        }
+      },
+      "rnn_bptt_adamw_fp16": {
+        "init_mse": 1.083,
+        "best_mse": 0.0091,
+        "best_r2_pct": 99.09,
+        "mse_history": [
+          0.0694,
+          0.0264,
+          0.0174,
+          0.0166,
+          0.0146,
+          0.0121,
+          0.0113,
+          0.0103,
+          0.01,
+          0.0094,
+          0.0092,
+          0.0091
+        ],
+        "r2_history": [
+          93.09,
+          97.37,
+          98.26,
+          98.34,
+          98.54,
+          98.8,
+          98.88,
+          98.98,
+          99.01,
+          99.06,
+          99.08,
+          99.09
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.2208,
+          "opt_state_mb": 0.441,
+          "grad_mb": 0.2205,
+          "act_mb": 4.8949,
+          "total_train_mb": 5.7772
+        }
+      },
+      "rnn_bptt_adamw_fp32": {
+        "init_mse": 1.083,
+        "best_mse": 0.0039,
+        "best_r2_pct": 99.61,
+        "mse_history": [
+          0.0297,
+          0.0261,
+          0.0152,
+          0.0144,
+          0.0096,
+          0.0083,
+          0.0059,
+          0.0053,
+          0.0048,
+          0.0043,
+          0.0042,
+          0.0039
+        ],
+        "r2_history": [
+          97.04,
+          97.4,
+          98.48,
+          98.56,
+          99.05,
+          99.17,
+          99.42,
+          99.47,
+          99.52,
+          99.57,
+          99.59,
+          99.61
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.4417,
+          "opt_state_mb": 0.8819,
+          "grad_mb": 0.4409,
+          "act_mb": 7.4265,
+          "total_train_mb": 9.1911
+        }
+      },
+      "rnn_bptt_sgdm_fp16": {
+        "init_mse": 1.083,
+        "best_mse": 0.0094,
+        "best_r2_pct": 99.06,
+        "mse_history": [
+          0.1051,
+          0.0565,
+          0.0642,
+          0.0238,
+          0.0186,
+          0.0181,
+          0.0122,
+          0.0109,
+          0.0101,
+          0.0097,
+          0.0095,
+          0.0094
+        ],
+        "r2_history": [
+          89.53,
+          94.37,
+          93.6,
+          97.63,
+          98.15,
+          98.2,
+          98.79,
+          98.92,
+          98.99,
+          99.04,
+          99.06,
+          99.06
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.2208,
+          "opt_state_mb": 0.2205,
+          "grad_mb": 0.2205,
+          "act_mb": 4.8949,
+          "total_train_mb": 5.5567
+        }
+      },
+      "rnn_bptt_rmsprop_fp16": {
+        "init_mse": 1.083,
+        "best_mse": 0.0236,
+        "best_r2_pct": 97.65,
+        "mse_history": [
+          0.1577,
+          0.1272,
+          0.0667,
+          0.0629,
+          0.0621,
+          0.048,
+          0.0323,
+          0.0512,
+          0.0254,
+          0.0454,
+          0.0236,
+          0.0418
+        ],
+        "r2_history": [
+          84.29,
+          87.32,
+          93.35,
+          93.73,
+          93.81,
+          95.22,
+          96.78,
+          94.9,
+          97.46,
+          95.48,
+          97.65,
+          95.83
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.2208,
+          "opt_state_mb": 0.2205,
+          "grad_mb": 0.2205,
+          "act_mb": 4.8949,
+          "total_train_mb": 5.5567
+        }
+      },
+      "rnn_trace_sr_ulp_fp16": {
+        "init_mse": 1.083,
+        "best_mse": 0.0069,
+        "best_r2_pct": 99.31,
+        "mse_history": [
+          0.0643,
+          0.0398,
+          0.0262,
+          0.0203,
+          0.0149,
+          0.0123,
+          0.0104,
+          0.009,
+          0.0082,
+          0.0076,
+          0.0072,
+          0.0069
+        ],
+        "r2_history": [
+          93.59,
+          96.03,
+          97.39,
+          97.98,
+          98.52,
+          98.78,
+          98.97,
+          99.11,
+          99.18,
+          99.24,
+          99.29,
+          99.31
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.2208,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 2.5195,
+          "total_train_mb": 2.7404
+        }
+      },
+      "rnn_trace_sr_ulp_fp8": {
+        "init_mse": 1.0855,
+        "best_mse": 0.0079,
+        "best_r2_pct": 99.21,
+        "mse_history": [
+          0.0716,
+          0.0442,
+          0.0328,
+          0.025,
+          0.0204,
+          0.0148,
+          0.0122,
+          0.0107,
+          0.0094,
+          0.0089,
+          0.0082,
+          0.0079
+        ],
+        "r2_history": [
+          92.86,
+          95.59,
+          96.74,
+          97.51,
+          97.96,
+          98.53,
+          98.79,
+          98.93,
+          99.06,
+          99.11,
+          99.18,
+          99.21
+        ],
+        "memory": {
+          "total_params": 115592,
+          "weight_mb": 0.1106,
+          "opt_state_mb": 0.0,
+          "grad_mb": 0.0,
+          "act_mb": 2.5195,
+          "total_train_mb": 2.6301
+        }
+      }
+    }
+  },
+  "exp4_sequence_length_scaling": {
+    "T_16": {
+      "seq_len": 16,
+      "bptt_fp32_act_mb": 13.5156,
+      "bptt_fp32_total_mb": 22.0685,
+      "bptt_fp16_act_mb": 8.8897,
+      "bptt_fp16_total_mb": 13.1661,
+      "bptt_sgdm_fp16_total_mb": 12.0972,
+      "bptt_sgd_zero_fp16_total_mb": 11.0284,
+      "sr_ulp_fp8_act_mb": 6.7275,
+      "sr_ulp_fp8_total_mb": 7.2629,
+      "ram_reduction_vs_bptt_fp16": 1.81,
+      "ram_reduction_vs_bptt_sgdm_fp16": 1.67,
+      "ram_reduction_vs_bptt_sgd_zero_fp16": 1.52,
+      "ram_reduction_vs_bptt_fp32": 3.04
+    },
+    "T_32": {
+      "seq_len": 32,
+      "bptt_fp32_act_mb": 26.0234,
+      "bptt_fp32_total_mb": 34.5764,
+      "bptt_fp16_act_mb": 17.1475,
+      "bptt_fp16_total_mb": 21.4239,
+      "bptt_sgdm_fp16_total_mb": 20.355,
+      "bptt_sgd_zero_fp16_total_mb": 19.2862,
+      "sr_ulp_fp8_act_mb": 6.7275,
+      "sr_ulp_fp8_total_mb": 7.2629,
+      "ram_reduction_vs_bptt_fp16": 2.95,
+      "ram_reduction_vs_bptt_sgdm_fp16": 2.8,
+      "ram_reduction_vs_bptt_sgd_zero_fp16": 2.66,
+      "ram_reduction_vs_bptt_fp32": 4.76
+    },
+    "T_64": {
+      "seq_len": 64,
+      "bptt_fp32_act_mb": 51.0391,
+      "bptt_fp32_total_mb": 59.592,
+      "bptt_fp16_act_mb": 33.6631,
+      "bptt_fp16_total_mb": 37.9396,
+      "bptt_sgdm_fp16_total_mb": 36.8707,
+      "bptt_sgd_zero_fp16_total_mb": 35.8018,
+      "sr_ulp_fp8_act_mb": 6.7275,
+      "sr_ulp_fp8_total_mb": 7.2629,
+      "ram_reduction_vs_bptt_fp16": 5.22,
+      "ram_reduction_vs_bptt_sgdm_fp16": 5.08,
+      "ram_reduction_vs_bptt_sgd_zero_fp16": 4.93,
+      "ram_reduction_vs_bptt_fp32": 8.2
+    },
+    "T_128": {
+      "seq_len": 128,
+      "bptt_fp32_act_mb": 101.0703,
+      "bptt_fp32_total_mb": 109.6232,
+      "bptt_fp16_act_mb": 66.6943,
+      "bptt_fp16_total_mb": 70.9708,
+      "bptt_sgdm_fp16_total_mb": 69.9019,
+      "bptt_sgd_zero_fp16_total_mb": 68.833,
+      "sr_ulp_fp8_act_mb": 6.7275,
+      "sr_ulp_fp8_total_mb": 7.2629,
+      "ram_reduction_vs_bptt_fp16": 9.77,
+      "ram_reduction_vs_bptt_sgdm_fp16": 9.62,
+      "ram_reduction_vs_bptt_sgd_zero_fp16": 9.48,
+      "ram_reduction_vs_bptt_fp32": 15.09
+    },
+    "T_256": {
+      "seq_len": 256,
+      "bptt_fp32_act_mb": 201.1328,
+      "bptt_fp32_total_mb": 209.6857,
+      "bptt_fp16_act_mb": 132.7568,
+      "bptt_fp16_total_mb": 137.0333,
+      "bptt_sgdm_fp16_total_mb": 135.9644,
+      "bptt_sgd_zero_fp16_total_mb": 134.8955,
+      "sr_ulp_fp8_act_mb": 6.7275,
+      "sr_ulp_fp8_total_mb": 7.2629,
+      "ram_reduction_vs_bptt_fp16": 18.87,
+      "ram_reduction_vs_bptt_sgdm_fp16": 18.72,
+      "ram_reduction_vs_bptt_sgd_zero_fp16": 18.57,
+      "ram_reduction_vs_bptt_fp32": 28.87
+    }
+  }
+}

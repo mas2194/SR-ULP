@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" style="background:#fff;border:1px solid #e5e7eb;border-radius:6px">
+<text x="293.5" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#111827">9. 1B FP8 SR-ULP Monte-Carlo Expected Update Convergence (Empirical vs 1/sqrt(K))</text>
+<line x1="72" y1="346.0" x2="515" y2="346.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="350.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">0.21</text>
+<line x1="72.0" y1="44" x2="72.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="72.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.00</text>
+<line x1="72" y1="270.5" x2="515" y2="270.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="274.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">1.95</text>
+<line x1="182.8" y1="44" x2="182.8" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="182.8" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">4.75</text>
+<line x1="72" y1="195.0" x2="515" y2="195.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="199.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">3.69</text>
+<line x1="293.5" y1="44" x2="293.5" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="293.5" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">8.50</text>
+<line x1="72" y1="119.5" x2="515" y2="119.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="123.5" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">5.43</text>
+<line x1="404.2" y1="44" x2="404.2" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="404.2" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">12.2</text>
+<line x1="72" y1="44.0" x2="515" y2="44.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="64" y="48.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">7.17</text>
+<line x1="515.0" y1="44" x2="515.0" y2="346" stroke="#f3f4f6" stroke-width="1"/>
+<text x="515.0" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">16.0</text>
+<rect x="72" y="44" width="443" height="302" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text x="293.5" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Monte-Carlo Samples K</text>
+<text x="16" y="195.0" text-anchor="middle" transform="rotate(-90 16 195.0)" font-family="system-ui,sans-serif" font-size="11" fill="#374151">Relative Error ||E_K[dW_post] - dW_pre|| / ||dW_pre||</text>
+<path d="M72.0,235.6 L160.6,295.3 L515.0,325.1" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="72.0" cy="235.6" r="3" fill="#2563eb"/>
+<circle cx="160.6" cy="295.3" r="3" fill="#2563eb"/>
+<circle cx="515.0" cy="325.1" r="3" fill="#2563eb"/>
+<line x1="527" y1="54" x2="543" y2="54" stroke="#2563eb" stroke-width="2.5"/>
+<text x="549" y="58" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step6_pre_rescale emp</text>
+<path d="M72.0,235.6 L160.6,295.3 L515.0,325.2" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="235.6" r="3" fill="#059669"/>
+<circle cx="160.6" cy="295.3" r="3" fill="#059669"/>
+<circle cx="515.0" cy="325.2" r="3" fill="#059669"/>
+<line x1="527" y1="72" x2="543" y2="72" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="76" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step6_pre_rescale the</text>
+<path d="M72.0,211.0 L160.6,283.0 L515.0,319.0" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="72.0" cy="211.0" r="3" fill="#dc2626"/>
+<circle cx="160.6" cy="283.0" r="3" fill="#dc2626"/>
+<circle cx="515.0" cy="319.0" r="3" fill="#dc2626"/>
+<line x1="527" y1="90" x2="543" y2="90" stroke="#dc2626" stroke-width="2.5"/>
+<text x="549" y="94" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step27_post_rescale e</text>
+<path d="M72.0,211.1 L160.6,283.0 L515.0,319.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="211.1" r="3" fill="#7c3aed"/>
+<circle cx="160.6" cy="283.0" r="3" fill="#7c3aed"/>
+<circle cx="515.0" cy="319.0" r="3" fill="#7c3aed"/>
+<line x1="527" y1="108" x2="543" y2="108" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="112" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_step27_post_rescale t</text>
+<path d="M72.0,64.9 L160.6,209.9 L515.0,282.5" fill="none" stroke="#d97706" stroke-width="2.2"/>
+<circle cx="72.0" cy="64.9" r="3" fill="#d97706"/>
+<circle cx="160.6" cy="209.9" r="3" fill="#d97706"/>
+<circle cx="515.0" cy="282.5" r="3" fill="#d97706"/>
+<line x1="527" y1="126" x2="543" y2="126" stroke="#d97706" stroke-width="2.5"/>
+<text x="549" y="130" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_all2d_step27_post_res</text>
+<path d="M72.0,64.8 L160.6,209.9 L515.0,282.5" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="64.8" r="3" fill="#0891b2"/>
+<circle cx="160.6" cy="209.9" r="3" fill="#0891b2"/>
+<circle cx="515.0" cy="282.5" r="3" fill="#0891b2"/>
+<line x1="527" y1="144" x2="543" y2="144" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="148" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_apollo_all2d_step27_post_res</text>
+<path d="M72.0,231.6 L160.6,293.3 L515.0,324.1" fill="none" stroke="#db2777" stroke-width="2.2"/>
+<circle cx="72.0" cy="231.6" r="3" fill="#db2777"/>
+<circle cx="160.6" cy="293.3" r="3" fill="#db2777"/>
+<circle cx="515.0" cy="324.1" r="3" fill="#db2777"/>
+<line x1="527" y1="162" x2="543" y2="162" stroke="#db2777" stroke-width="2.5"/>
+<text x="549" y="166" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_4pillar_step27_post_rescale </text>
+<path d="M72.0,231.1 L160.6,293.1 L515.0,324.0" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="72.0" cy="231.1" r="3" fill="#4b5563"/>
+<circle cx="160.6" cy="293.1" r="3" fill="#4b5563"/>
+<circle cx="515.0" cy="324.0" r="3" fill="#4b5563"/>
+<line x1="527" y1="180" x2="543" y2="180" stroke="#4b5563" stroke-width="2.5" stroke-dasharray="6,3"/>
+<text x="549" y="184" font-family="system-ui,sans-serif" font-size="10" fill="#1f2937">fp8_4pillar_step27_post_rescale </text>
+</svg>
